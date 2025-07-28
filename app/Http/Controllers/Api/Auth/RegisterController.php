@@ -56,12 +56,11 @@ class RegisterController extends Controller {
                 'required',
                 'string',
                 'min:8',
-                'confirmed',
             ],
             'agree_to_terms' => 'required|boolean',
+            'role'           => 'required|in:student,tutor',
         ], [
             'password.min' => 'The password must be at least 8 characters long.',
-            'gender.in'    => 'The selected gender is invalid.',
         ]);
 
         if ($validator->fails()) {
@@ -75,6 +74,7 @@ class RegisterController extends Controller {
             $user->email          = $request->input('email');
             $user->password       = Hash::make($request->input('password')); // Hash the password
             $user->agree_to_terms = $request->input('agree_to_terms');
+            $user->role           = $request->input('role');
 
             $user->save();
 

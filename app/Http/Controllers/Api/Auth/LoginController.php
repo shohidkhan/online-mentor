@@ -77,20 +77,23 @@ class LoginController extends Controller {
         ]);
 
         if ($validator->fails()) {
-            return $this->error([], $validator->errors()->first(), 422);
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
         $credentials = $request->only('email', 'password');
 
         $userData = User::where('email', $request->email)->first();
 
+        if(!$userData->is_onboarded){
+            return $this->error([],"You need to complete onboarding before logging in.");
+        }
+        
         if ($userData && Hash::check($request->password, $userData->password)) {
             if($userData->email_verified_at == null) {
 
                 $this->verifyOTP($userData);
 
                 $userData->setAttribute('token', null);
-
             } else {
 
                 if (!$token = JWTAuth::attempt($credentials)) {

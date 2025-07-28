@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\SitesettingController;
 use App\Http\Controllers\Api\SocialLinkController;
 use App\Http\Controllers\Api\UserController;
 
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -37,6 +38,7 @@ Route::controller(RegisterController::class)->prefix('users/register')->group(fu
     // Resend OTP
     Route::post('/otp-resend', 'otpResend');
 });
+
 
 //Login API
 Route::controller(LoginController::class)->prefix('users/login')->group(function () {
