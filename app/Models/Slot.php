@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Slot extends Model
 {
-    protected $fillable = [
-        'time'
-    ];
+    use HasFactory;
+
+    protected $fillable = ['time'];
 }
+

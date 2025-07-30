@@ -34,4 +34,17 @@ class StudentProfile extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function lessons()
+    {
+        return $this->hasMany(Lesson::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
 }
+
+
+

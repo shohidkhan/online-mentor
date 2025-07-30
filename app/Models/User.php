@@ -75,4 +75,9 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasOne(StudentProfile::class);
     }
 
+    public function tutorProfile()
+    {
+        return $this->hasOne(TutorProfile::class);
+    }
+
 }

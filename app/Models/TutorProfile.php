@@ -24,6 +24,10 @@ class TutorProfile extends Model
         'experience_range'
     ];
 
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function subjects()
     {
@@ -35,4 +39,33 @@ class TutorProfile extends Model
         return $this->hasMany(Availability::class);
     }
 
+    public function specialDays()
+    {
+        return $this->hasMany(TutorSpecialDay::class);
+    }
+
+    public function lessons()
+    {
+        return $this->hasMany(Lesson::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function earnings()
+    {
+        return $this->hasMany(Earning::class);
+    }
+
+    public function specialties()
+    {
+        return $this->belongsToMany(Speciality::class, 'speciality_tutor_profile');
+    }
+
 }
+    
+
+
+

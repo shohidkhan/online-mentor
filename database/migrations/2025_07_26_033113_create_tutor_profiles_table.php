@@ -29,7 +29,6 @@ return new class extends Migration
             $table->string('experience_range');
             $table->timestamps();
         });
-
     }
 
     /**
