@@ -7,6 +7,9 @@ use App\Http\Controllers\Api\TutorDashboardController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\TutorProfileController;
 use App\Http\Controllers\Api\TutorController;
+use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\StudentController;
+
 
 // OnBoarding API
 Route::post('/tutor/onboarding', [TutorOnboardingController::class, 'store']);
@@ -25,6 +28,11 @@ Route::group(['middleware' => ['jwt.verify']], function () {
         Route::get('/calendar-slots', 'slotsForDate');
     });
     Route::post('/tutor/specialties', [TutorProfileController::class, 'updateSpecialties']);
+    Route::get('/tutor/reviews', [ReviewController::class, 'tutorReviews']);
+    Route::get('/student-profile/{id}', [StudentController::class, 'show']);
+    Route::get('/students', [StudentController::class, 'index']);
+    Route::post('/tutor/settings/update', [TutorProfileController::class, 'updateSettings']);
+
 });
 
 Route::controller(HomeController::class)->group(function () {

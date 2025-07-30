@@ -53,6 +53,7 @@ class StudentOnboardingController extends Controller
         DB::beginTransaction();
 
         try {
+
             // Create or update profile
             $profile = StudentProfile::updateOrCreate(
                 ['user_id' => $user->id],

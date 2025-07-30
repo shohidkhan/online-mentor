@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('first_name');
             $table->string('last_name');
             $table->string('country');
+            $table->string('city')->nullable();
+            $table->text('bio')->nullable();
             $table->string('timezone');
             $table->string('languages');
             $table->text('education_background')->nullable();

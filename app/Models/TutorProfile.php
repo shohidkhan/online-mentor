@@ -12,6 +12,8 @@ class TutorProfile extends Model
         'first_name',
         'last_name',
         'country',
+        'city',
+        'bio',
         'timezone',
         'languages',
         'education_background',
@@ -59,7 +61,7 @@ class TutorProfile extends Model
         return $this->hasMany(Earning::class);
     }
 
-    public function specialties()
+    public function specialities()
     {
         return $this->belongsToMany(Speciality::class, 'speciality_tutor_profile');
     }

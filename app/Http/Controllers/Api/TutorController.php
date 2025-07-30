@@ -13,7 +13,7 @@ class TutorController extends Controller
 
     public function findTutors(Request $request)
     {
-        $query = TutorProfile::with(['subjects', 'reviews', 'lessons', 'availabilities.day', 'specialties']);
+        $query = TutorProfile::with(['subjects', 'reviews', 'lessons', 'availabilities.day', 'specialities']);
 
 
         if ($request->filled('search')) {
@@ -26,12 +26,12 @@ class TutorController extends Controller
             });
         }
 
-
-        if ($request->filled('subject_id')) {
+        if ($request->filled('subject_id') && is_numeric($request->subject_id)) {
             $query->whereHas('subjects', function ($q) use ($request) {
-                $q->where('id', $request->subject_id);
+                $q->where('subjects.id', $request->subject_id);
             });
         }
+
 
 
         if ($request->filled('price_sort')) {
@@ -63,7 +63,7 @@ class TutorController extends Controller
                 'languages' => $tutor->languages,
                 'experience_range' => $tutor->experience_range,
                 'availability_today' => $availableToday,
-                'specialities' => $tutor->specialties->pluck('name'),
+                'specialities' => $tutor->specialities->pluck('name'),
             ];
         });
 

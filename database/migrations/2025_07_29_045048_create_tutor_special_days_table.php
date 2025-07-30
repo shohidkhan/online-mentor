@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('tutor_special_days', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tutor_profile_id');
+            $table->foreignId('tutor_profile_id')->constrained()->onDelete('cascade');
             $table->date('date');
             $table->enum('type', ['blackout', 'vacation', 'out_of_town']);
             $table->text('note')->nullable();
