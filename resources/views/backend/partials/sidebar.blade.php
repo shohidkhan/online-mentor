@@ -69,7 +69,27 @@
                         <span class="menu-title">FAQ</span>
                     </a>
                 </div>
-
+                <div data-kt-menu-trigger="click"
+                    class="menu-item {{ request()->routeIs(['admin.cms.home.banner.*','admin.cms.home.ugc.*','admin.cms.home.advantage.*','admin.cms.home.skabe.*']) ? 'active show' : '' }} menu-accordion">
+                    <span class="menu-link">
+                        <span class="menu-icon">
+                            <i class="fa-brands fa-readme" style="font-size: 20px;"></i>
+                        </span>
+                        <span class="menu-title">CMS</span>
+                        <span class="menu-arrow"></span>
+                    </span>
+                    <div class="menu-sub menu-sub-accordion">
+                        <div class="menu-item">
+                            <a href="{{ route('admin.cms.banner.index') }}"
+                                class="menu-link {{ request()->routeIs(['admin.cms.home.banner.index']) ? 'active show' : '' }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Banner</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
                 <div data-kt-menu-trigger="click"
                     class="menu-item {{ request()->routeIs(['profile.setting', 'stripe.setting', 'paypal.setting', 'dynamic_page.*', 'system.index', 'mail.setting', 'social.index']) ? 'active show' : '' }} menu-accordion">
                     <span class="menu-link">
