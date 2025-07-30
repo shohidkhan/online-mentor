@@ -18,7 +18,7 @@ class StudentOnboardingController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'user_id'                       => 'required|exists:users,id',
+            // 'user_id'                       => 'required|exists:users,id',
             'first_name'                    => 'required|string',
             'last_name'                     => 'required|string',
             'country'                       => 'required|string',
@@ -36,11 +36,11 @@ class StudentOnboardingController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return $this->error($validator->errors(), 'Validation errors', 422);
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
-        $user = User::find($request->user_id);
-        
+        $user = auth()->user();
+        // dd( $user);
         if($user->email_verified_at === null){
             return $this->error([],'Verify your email first to complete onboarding.',403);
         }

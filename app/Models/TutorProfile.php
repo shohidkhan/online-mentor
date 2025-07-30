@@ -65,7 +65,7 @@ class TutorProfile extends Model
     }
 
 }
-    
+
 
 
 

@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\JWTMiddleware;
+use App\Http\Middleware\StudentMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('api')
                 ->prefix('api')
                 ->group(base_path('routes/fahim_api.php'));
+
+            Route::middleware('api')
+                ->prefix('api')
+                ->group(base_path('routes/shahid_api.php'));
 
             Route::middleware(['web', 'auth', 'admin'])
                 ->prefix('admin')
@@ -41,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'jwt.verify' => JWTMiddleware::class,
             'admin' => Admin::class,
+            'student' => StudentMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -21,7 +21,7 @@ class TutorOnboardingController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'user_id'               => 'required|exists:users,id',
+            // 'user_id'               => 'required|exists:users,id',
             'first_name'            => 'required|string',
             'last_name'             => 'required|string',
             'country'               => 'required|string',
@@ -44,12 +44,14 @@ class TutorOnboardingController extends Controller
             return $this->error($validator->errors(), 'Validation Errors', 422);
         }
 
-        $user = User::find($request->user_id);
+        $user = auth()->user();
+
+        // return $user;
 
         if($user->email_verified_at === null){
             return $this->error([],'Verify your email first to complete onboarding.',403);
         }
-        else if ($user->role !== 'tutor') {
+        if ($user->role !== 'tutor') {
             return $this->error([], 'User is not authorized as a tutor.', 403);
         }
 
