@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Availability;
+use App\Models\AvailabilitySlot;
+use App\Models\Slot;
 use App\Models\User;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
@@ -21,6 +24,8 @@ class StudentFindTutorController extends Controller
     }
 
 
+
+
     public function tutorDetails($id){
         $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialDays','tutorProfile.lessons','tutorProfile.specialties','tutorProfile.reviews')->whereHas('tutorProfile')->find($id);
 
@@ -29,5 +34,34 @@ class StudentFindTutorController extends Controller
         }
 
         return $this->success($tutor,'Tutor details',200);
+    }
+
+
+
+
+    public function tutorSchedules($id){
+        $tutorSchedules =  Availability::where('tutor_profile_id',$id)->with('day','tutorProfile','tutorProfile.user')->get();
+
+        if($tutorSchedules->isEmpty()){
+            return $this->error([],'Tutor schedules Not found.',404);
+        }
+
+        return $this->success($tutorSchedules,'Tutor schedules',200);
+    }
+
+
+
+    public function tutorScheduleSlots($tutor_profile_id,$id){
+
+        $slots =  AvailabilitySlot::with('fromSlot','toSlot','availability','availability.tutorProfile','availability.tutorProfile.user')->where('availability_id',$id)
+        ->whereHas('availability.tutorProfile',function($query) use ($tutor_profile_id){
+            $query->where('id',$tutor_profile_id);
+        })->get();
+
+        if($slots->isEmpty()){
+            return $this->error([],'Slots Not found.',404);
+        }
+
+        return $this->success($slots,'Slots',200);
     }
 }

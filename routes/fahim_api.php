@@ -7,6 +7,9 @@ use App\Http\Controllers\Api\TutorDashboardController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\TutorProfileController;
 use App\Http\Controllers\Api\TutorController;
+use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\StudentController;
+
 
 // OnBoarding API
 

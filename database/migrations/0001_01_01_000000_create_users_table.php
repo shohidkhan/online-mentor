@@ -19,10 +19,15 @@ return new class extends Migration
             $table->string('password');
             $table->enum('role', ['admin', 'tutor', 'student'])->default('student');
             $table->string('avatar')->nullable();
+            $table->enum('gender', ['male', 'female'])->nullable();
+            $table->string('date_of_birth')->nullable();
             $table->string('provider')->nullable(); // Field to store social provider name (e.g., 'google', 'facebook')
             $table->string('provider_id')->nullable(); // Field to store the unique ID from the social provider
             $table->boolean('agree_to_terms')->default(false); // Field to store agreement to terms
             $table->boolean('is_onboarded')->default(false);
+            $table->boolean('lesson_reminder')->default(true);
+            $table->boolean('payment_remider')->default(true);
+            $table->boolean('message_alert')->default(true);
             $table->rememberToken();
             $table->timestamps();
         });

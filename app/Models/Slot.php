@@ -10,5 +10,8 @@ class Slot extends Model
     use HasFactory;
 
     protected $fillable = ['time'];
+
+
+    
 }
 
