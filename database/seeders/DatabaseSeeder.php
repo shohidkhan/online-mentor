@@ -21,5 +21,8 @@ class DatabaseSeeder extends Seeder
         $this->call(DaysTableSeeder::class);
         $this->call(SlotsTableSeeder::class);
         $this->call(SubjectsTableSeeder::class);
+        $this->call(BannerSeeder::class);
+        $this->call(HomeWorkSeeder::class);
+        $this->call(HomeWhySeeder::class);
     }
 }

@@ -13,10 +13,9 @@ return new class extends Migration
     {
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('lesson_id')->constrained()->onDelete('cascade');
             $table->foreignId('student_profile_id')->constrained()->onDelete('cascade');
             $table->foreignId('tutor_profile_id')->constrained()->onDelete('cascade');
-            $table->tinyInteger('rating'); 
+            $table->tinyInteger('rating');
             $table->text('comment')->nullable();
             $table->timestamps();
         });
