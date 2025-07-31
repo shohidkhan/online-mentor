@@ -20,14 +20,15 @@ return new class extends Migration
             $table->string('city')->nullable();
             $table->text('bio')->nullable();
             $table->string('timezone');
-            $table->string('languages');
+            $table->string('second_languages')->nullable();
+            $table->string('native_languages');
             $table->text('education_background')->nullable();
             $table->text('certifications')->nullable();
             $table->text('about_me')->nullable();
             $table->string('photo_path')->nullable();
             $table->string('video_path')->nullable();
             $table->string('lesson_timezone');
-            $table->decimal('lesson_price', 8, 2); 
+            $table->decimal('lesson_price', 8, 2);
             $table->string('experience_range');
             $table->timestamps();
         });

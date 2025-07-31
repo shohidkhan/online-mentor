@@ -13,8 +13,41 @@ use Illuminate\Http\Request;
 class StudentFindTutorController extends Controller
 {
     use ApiResponse;
-    public function index(){
-        $tutors =  User::query()->with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialDays','tutorProfile.lessons','tutorProfile.specialties','tutorProfile.reviews')->where('role','tutor')->get();
+    public function index(Request $request){
+       $query = User::query()
+        ->with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialities')
+        ->where('role','tutor')
+        ->whereHas('tutorProfile', function($q) use ($request) {
+            if ($request->filled('native_languages')) {
+                $q->where('native_languages', 'like', "%{$request->native_languages}%");
+            }
+        });
+
+    // Apply ordering
+    if ($request->filled('sort') && in_array($request->sort, ['asc', 'desc'])) {
+        $query->join('tutor_profiles', 'users.id', '=', 'tutor_profiles.user_id')
+              ->orderBy('tutor_profiles.lesson_price', $request->sort)
+              ->select('users.*'); // select only user fields to avoid duplication/conflicts
+    }
+
+
+    if ($request->filled('subject_id')) {
+        $query->whereHas('tutorProfile.subjects', function ($q) use ($request) {
+            $q->where('subject_id', $request->subject_id);
+        });
+    }
+    if ($request->filled('speciality_id')) {
+        $query->whereHas('tutorProfile.specialities', function ($q) use ($request) {
+            $q->where('speciality_id', $request->speciality_id);
+        });
+    }
+
+
+
+
+    $tutors = $query->get();
+
+        $tutors = $query->get();
 
         if($tutors->isEmpty()){
             return $this->error([],'Tutors Not found.',404);
@@ -27,7 +60,7 @@ class StudentFindTutorController extends Controller
 
 
     public function tutorDetails($id){
-        $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialDays','tutorProfile.lessons','tutorProfile.specialties','tutorProfile.reviews')->whereHas('tutorProfile')->find($id);
+        $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialDays','tutorProfile.lessons','tutorProfile.specialities','tutorProfile.reviews')->whereHas('tutorProfile')->find($id);
 
         if(!$tutor){
             return $this->error([],'Tutor details Not found.',404);

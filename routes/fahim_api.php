@@ -17,7 +17,6 @@ use App\Http\Controllers\Api\StudentController;
 
 // Tutor Dashboard API
 Route::group(['middleware' => ['jwt.verify']], function () {
-
     Route::controller(TutorDashboardController::class)->prefix('tutor')->group(function () {
         Route::get('/monthly-stats', 'monthlyStatistics');
         Route::get('/today-lessons', 'todayLessons');
@@ -29,6 +28,12 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     Route::post('/tutor/specialties', [TutorProfileController::class, 'updateSpecialties']);
     Route::post('/tutor/onboarding', [TutorOnboardingController::class, 'store']);
     Route::post('/student/onboarding', [StudentOnboardingController::class, 'store']);
+
+
+    Route::get('/tutor/reviews', [ReviewController::class, 'tutorReviews']);
+    Route::get('/student-profile/{id}', [StudentController::class, 'show']);
+    Route::get('/students', [StudentController::class, 'index']);
+    Route::post('/tutor/settings/update', [TutorProfileController::class, 'updateSettings']);
 });
 
 Route::controller(HomeController::class)->group(function () {

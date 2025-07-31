@@ -15,7 +15,7 @@ class TutorProfile extends Model
         'city',
         'bio',
         'timezone',
-        'languages',
+        'native_languages',
         'education_background',
         'certifications',
         'about_me',
@@ -23,7 +23,8 @@ class TutorProfile extends Model
         'video_path',
         'lesson_timezone',
         'lesson_price',
-        'experience_range'
+        'experience_range',
+        'second_languages'
     ];
 
     public function user()
