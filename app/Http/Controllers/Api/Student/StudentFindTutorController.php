@@ -43,11 +43,7 @@ class StudentFindTutorController extends Controller
     }
 
 
-
-
-    $tutors = $query->get();
-
-        $tutors = $query->get();
+        $tutors = $query->paginate(10);
 
         if($tutors->isEmpty()){
             return $this->error([],'Tutors Not found.',404);

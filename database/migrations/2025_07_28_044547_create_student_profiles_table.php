@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('country');
             $table->string('timezone');
             $table->string('phone')->nullable();
+            $table->string('bio')->nullable();
             $table->string('languages');
             $table->string('current_level');
             $table->text('learning_goal');
