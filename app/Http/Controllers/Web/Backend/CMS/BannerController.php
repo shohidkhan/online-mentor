@@ -28,11 +28,19 @@ class BannerController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('background_image', function ($data) {
-                    return '<img src="'.asset($data->background_image).'" class="img-fluid object-fit-cover" style="width: 70px; " alt="Banner Image">';
+                      if ($data->background_image) {
+                        $url = asset($data->background_image);
+                        return '<video width="200" height="80" controls>
+                                    <source src="' . $url . '" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>';
+                    } else {
+                        return '<span>No Video Available</span>';
+                    }
                 })
                 ->addColumn('description', function ($data) {
                     $page_content = $data->description;
-                    $short_page_content = strlen($page_content) > 160 ? substr($page_content, 0, 160).'...' : $page_content;
+                    $short_page_content = strlen($page_content) > 40 ? substr($page_content, 0, 50).'...' : $page_content;
 
                     return '<p>'.$short_page_content.'</p>';
                 })
@@ -103,7 +111,7 @@ class BannerController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string|max:500',
-            'background_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'background_image' => 'nullable|file',
         ]);
 
         $data = CMS::findOrFail($id);

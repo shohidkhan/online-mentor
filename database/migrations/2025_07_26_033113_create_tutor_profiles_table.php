@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('photo_path')->nullable();
             $table->string('video_path')->nullable();
             $table->string('lesson_timezone');
-            $table->decimal('lesson_price', 8, 2); 
+            $table->decimal('lesson_price', 8, 2);
             $table->string('experience_range');
             $table->timestamps();
         });

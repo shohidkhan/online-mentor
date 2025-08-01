@@ -18,6 +18,8 @@ return new class extends Migration
             $table->foreignId('subject_id')->constrained()->onDelete('cascade');
             $table->enum('type', ['trial', 'regular']);
             $table->string('date');
+            $table->float('price');
+            $table->integer('duration');
             $table->time('start_time');
             $table->time('end_time');
             $table->string('meeting_url')->nullable();

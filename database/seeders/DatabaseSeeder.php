@@ -24,5 +24,6 @@ class DatabaseSeeder extends Seeder
         $this->call(BannerSeeder::class);
         $this->call(HomeWorkSeeder::class);
         $this->call(HomeWhySeeder::class);
+        $this->call(BecomeTutorHowWorkSeeder::class);
     }
 }

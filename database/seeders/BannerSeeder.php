@@ -21,21 +21,21 @@ class BannerSeeder extends Seeder
                 'section_name' => SectionEnum::BANNER,
                 'title' => 'Learn Any Skill With Expert Tutors',
                 'description' => 'Connect with professional tutors in languages, arts, photography, music and more. Start your learning journey today.',
-                'background_image' => '/frontend/b1.jpg',
+                'background_image' => '/frontend/Video _6.mp4',
             ],
             [
                 'page_name' => PageEnum::FIND_TUTORS,
                 'section_name' => SectionEnum::BANNER,
                 'title' => 'Find Your Perfect Tutor',
                 'description' => 'Connect with professional tutors in languages, arts, photography, music and more. Start your learning journey today.',
-                'background_image' => '/frontend/b1.jpg',
+                'background_image' => '/frontend/Video _5.mp4',
             ],
             [
                 'page_name' => PageEnum::BECOME_TUTOR,
                 'section_name' => SectionEnum::BANNER,
                 'title' => 'Teach Online,Earn More',
                 'description' => 'Connect with professional tutors in languages, arts, photography, music and more. Start your learning journey today.',
-                'background_image' => '/frontend/b1.jpg',
+                'background_image' => '/frontend/Video _2.mp4',
             ],
         ]);
     }

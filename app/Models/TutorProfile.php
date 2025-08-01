@@ -15,7 +15,6 @@ class TutorProfile extends Model
         'city',
         'bio',
         'timezone',
-        'second_languages',
         'native_languages',
         'education_background',
         'certifications',
@@ -24,7 +23,8 @@ class TutorProfile extends Model
         'video_path',
         'lesson_timezone',
         'lesson_price',
-        'experience_range'
+        'experience_range',
+        'second_languages'
     ];
 
     protected $casts = [
