@@ -20,7 +20,8 @@ return new class extends Migration
             $table->string('city')->nullable();
             $table->text('bio')->nullable();
             $table->string('timezone');
-            $table->string('languages');
+            $table->string('second_languages')->nullable();
+            $table->string('native_languages');
             $table->text('education_background')->nullable();
             $table->text('certifications')->nullable();
             $table->text('about_me')->nullable();

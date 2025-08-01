@@ -12,44 +12,6 @@ class TutorProfileController extends Controller
 {
     use ApiResponse;
 
-    public function updateSpecialties(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'specialities' => 'required|array',
-            'specialities.*' => 'string|max:255'
-        ]);
-
-        if($validator->fails()){
-            return $this->error($validator->errors(), 'Validation errors', 422);
-        }
-
-        $tutorProfile = $request->user()->tutorProfile;
-
-        if (!$tutorProfile) {
-            return $this->error([],'Tutor profile not found.',404);
-        }
-
-        $specialtyIds = [];
-
-        foreach ($request->specialities as $specialtyName) {
-            $name = trim($specialtyName);
-            if (!$name) continue;
-
-            // Create or get existing specialty
-            $specialty = Speciality::firstOrCreate(['name' => $name]);
-            $specialtyIds[] = $specialty->id;
-        }
-
-        // Sync specialities
-        $tutorProfile->specialities()->sync($specialtyIds);
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Specialties updated successfully.',
-            'data' => $tutorProfile->specialities()->pluck('name')
-        ]);
-    }
-
     public function updateSettings(Request $request)
     {
         $user = auth()->user();
@@ -125,29 +87,27 @@ class TutorProfileController extends Controller
             $tutorProfile->subjects()->sync($request->subjects);
         }
 
-        // ✅ Sync specialities using names (strings)
+
         if ($request->has('specializations') && is_array($request->specializations)) {
             $specialtyIds = [];
             foreach ($request->specializations as $name) {
                 $trimmed = trim($name);
                 if (!$trimmed) continue;
 
-                $speciality = \App\Models\Speciality::firstOrCreate(['name' => $trimmed]);
+                $speciality = Speciality::firstOrCreate(['name' => $trimmed]);
                 $specialtyIds[] = $speciality->id;
             }
             $tutorProfile->specialities()->sync($specialtyIds);
         }
 
-        return response()->json([
-            'message' => 'Tutor settings updated successfully.',
-            'data' => [
-                'user' => $user->only([
-                    'name', 'avatar', 'gender', 'date_of_birth',
-                    'lesson_reminder', 'payment_remider', 'message_alert'
-                ]),
-                'profile' => $tutorProfile
-            ]
-        ]);
+        $data = [
+            'user' => $user->only([
+                'name', 'avatar', 'gender', 'date_of_birth','lesson_reminder', 'payment_remider', 'message_alert'
+            ]),
+            'profile' => $tutorProfile
+        ];
+
+        return $this->success($data,'Tutor settings updated successfully',200);
     }
    
 }

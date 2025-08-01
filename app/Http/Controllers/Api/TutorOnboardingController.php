@@ -26,7 +26,8 @@ class TutorOnboardingController extends Controller
             'last_name'             => 'required|string',
             'country'               => 'required|string',
             'timezone'              => 'required|string',
-            'languages'             => 'required|string',
+            'second_languages'      => 'nullable|string',
+            'native_languages'      => 'required|string',       
             'subjects'              => 'required|array',
             'experience_range'      => 'required|string',
             'education_background'  => 'nullable|string',
@@ -100,6 +101,8 @@ class TutorOnboardingController extends Controller
                 $certPath = uploadImage($request->file('certifications'), 'tutor_certifications');
             }
 
+            $second_languages = $request->second_languages ?? null;
+
             // Use updateOrCreate for profile
             $profile = TutorProfile::updateOrCreate(
                 ['user_id' => $user->id],
@@ -108,7 +111,8 @@ class TutorOnboardingController extends Controller
                     'last_name'            => $request->last_name,
                     'country'              => $request->country,
                     'timezone'             => $request->timezone,
-                    'languages'            => $request->languages,
+                    'second_languages'     => $second_languages,
+                    'native_languages'     => $request->native_languages,
                     'experience_range'     => $request->experience_range,
                     'education_background' => $request->education_background,
                     'certifications'       => $certPath,

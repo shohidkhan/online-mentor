@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Subject;
 use App\Models\TutorProfile;
 use App\Traits\ApiResponse;
+use Illuminate\Support\Facades\DB;
+
 
 class HomeController extends Controller
 {
@@ -23,6 +25,20 @@ class HomeController extends Controller
         return $this->success($subjects, 'Subjects fetched successfully', 200);
     }
 
+
+    public function getTutorsCountFromContries()
+    {
+        $tutorsCount = TutorProfile::select('country', DB::raw('COUNT(*) as total'))
+            ->whereNotNull('country')
+            ->groupBy('country')
+            ->get();
+
+        if ($tutorsCount->isEmpty()) {
+            return $this->error([], 'No tutor data found for countries', 404);
+        }
+
+        return $this->success($tutorsCount, 'Tutors count by country fetched successfully', 200);
+    }
 
 
     public function getTutors()
@@ -85,5 +101,116 @@ class HomeController extends Controller
     }
 
 
+
+    public function searchTutorsBySubject(Request $request)
+    {
+        $request->validate([
+            'subject_name' => 'required|string',
+        ]);
+
+        $subjectName = $request->input('subject_name');
+
+        $tutors = TutorProfile::whereHas('subjects', function ($query) use ($subjectName) {
+            $query->where('name', 'LIKE', '%' . $subjectName . '%');
+        })
+        ->with([
+            'subjects:id,name',
+            'reviews:id,tutor_profile_id,rating,comment,created_at',
+            'specialities:id,name',
+        ])
+        ->get();
+
+        if ($tutors->isEmpty()) {
+            return $this->error([], 'No tutors found for the given subject', 404);
+        }
+
+
+        $data = $tutors->map(function ($tutor) {
+            return [
+                'id' => $tutor->id,
+                'name' => $tutor->first_name . ' ' . $tutor->last_name,
+                'photo' => $tutor->photo_path,
+                'about_me' => $tutor->about_me,
+                'experience_range' => $tutor->experience_range,
+                'lesson_price' => $tutor->lesson_price,
+                'languages' => [
+                    'native' => $tutor->native_languages,
+                    'second' => $tutor->second_languages,
+                ],
+                'education_background' => $tutor->education_background,
+                'certifications' => $tutor->certifications,
+                'country' => $tutor->country,
+                'subjects' => $tutor->subjects->pluck('name'),
+                'specialities' => $tutor->specialities->pluck('name'),
+                'reviews' => $tutor->reviews->map(function ($review) {
+                    return [
+                        'rating' => $review->rating,
+                        'comment' => $review->comment,
+                        'date' => $review->created_at->toDateString(),
+                    ];
+                }),
+            ];
+        });
+
+        return $this->success($data, 'Tutors fetched successfully for the subject', 200);
+    }
+
+
+    public function filterTutorsBySubjectTag(Request $request)
+    {
+        $request->validate([
+            'subject' => 'required|string'
+        ]);
+
+        $subjectName = strtolower($request->input('subject'));
+
+
+        $query = TutorProfile::with([
+            'subjects:id,name',
+            'reviews:id,tutor_profile_id,rating,comment,created_at',
+            'specialities:id,name',
+        ]);
+
+        if ($subjectName !== 'all') {
+            $query->whereHas('subjects', function ($q) use ($subjectName) {
+                $q->whereRaw('LOWER(name) = ?', [$subjectName]);
+            });
+        }
+
+        $tutors = $query->get();
+
+        if ($tutors->isEmpty()) {
+            return $this->error([], 'No tutors found for the selected subject', 404);
+        }
+
+        $data = $tutors->map(function ($tutor) {
+            return [
+                'id' => $tutor->id,
+                'name' => $tutor->first_name . ' ' . $tutor->last_name,
+                'photo' => $tutor->photo_path,
+                'about_me' => $tutor->about_me,
+                'experience_range' => $tutor->experience_range,
+                'lesson_price' => $tutor->lesson_price,
+                'languages' => [
+                    'native' => $tutor->native_languages,
+                    'second' => $tutor->second_languages,
+                ],
+                'education_background' => $tutor->education_background,
+                'certifications' => $tutor->certifications,
+                'country' => $tutor->country,
+                'subjects' => $tutor->subjects->pluck('name'),
+                'specialities' => $tutor->specialities->pluck('name'),
+                'reviews' => $tutor->reviews->map(function ($review) {
+                    return [
+                        'rating' => $review->rating,
+                        'comment' => $review->comment,
+                        'date' => $review->created_at->toDateString(),
+                    ];
+                }),
+            ];
+        });
+
+        return $this->success($data, 'Tutors fetched successfully', 200);
+    }
 
 }

@@ -15,7 +15,8 @@ class TutorProfile extends Model
         'city',
         'bio',
         'timezone',
-        'languages',
+        'second_languages',
+        'native_languages',
         'education_background',
         'certifications',
         'about_me',
@@ -24,6 +25,10 @@ class TutorProfile extends Model
         'lesson_timezone',
         'lesson_price',
         'experience_range'
+    ];
+
+    protected $casts = [
+        'lesson_price' => 'decimal:2',
     ];
 
     public function user()
