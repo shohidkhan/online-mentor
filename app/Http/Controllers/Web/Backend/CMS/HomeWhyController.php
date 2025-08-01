@@ -17,13 +17,13 @@ class HomeWhyController extends Controller
      public function index(Request $request){
 
         // dd('ok');
-        $data = CMS::where('section_name', SectionEnum::HOME_WHY)->where('page_name',PageEnum::HOME)->latest()->take(4)
+        $data = CMS::where('section_name', SectionEnum::HOME_WHY)->where('page_name',PageEnum::HOME)->latest()
             ->get();
 
         // return $data;
         if ($request->ajax()) {
 
-          $data = CMS::where('section_name', SectionEnum::HOME_WHY)->where('page_name',PageEnum::HOME)->latest()->take(4)
+          $data = CMS::where('section_name', SectionEnum::HOME_WHY)->where('page_name',PageEnum::HOME)->latest()
             ->get();
 
             return DataTables::of($data)

@@ -15,7 +15,7 @@ class StudentFindTutorController extends Controller
     use ApiResponse;
     public function index(Request $request){
        $query = User::query()
-        ->with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialities')
+        ->with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialities','tutorProfile.reviews')
         ->where('role','tutor')
         ->whereHas('tutorProfile', function($q) use ($request) {
             if ($request->filled('native_languages')) {
@@ -23,31 +23,45 @@ class StudentFindTutorController extends Controller
             }
         });
 
-    // Apply ordering
-    if ($request->filled('sort') && in_array($request->sort, ['asc', 'desc'])) {
-        $query->join('tutor_profiles', 'users.id', '=', 'tutor_profiles.user_id')
-              ->orderBy('tutor_profiles.lesson_price', $request->sort)
-              ->select('users.*'); // select only user fields to avoid duplication/conflicts
-    }
+        // Apply ordering
+        if ($request->filled('sort') && in_array($request->sort, ['asc', 'desc'])) {
+            $query->join('tutor_profiles', 'users.id', '=', 'tutor_profiles.user_id')
+                ->orderBy('tutor_profiles.lesson_price', $request->sort)
+                ->select('users.*'); // select only user fields to avoid duplication/conflicts
+        }
 
 
-    if ($request->filled('subject_id')) {
-        $query->whereHas('tutorProfile.subjects', function ($q) use ($request) {
-            $q->where('subject_id', $request->subject_id);
-        });
-    }
-    if ($request->filled('speciality_id')) {
-        $query->whereHas('tutorProfile.specialities', function ($q) use ($request) {
-            $q->where('speciality_id', $request->speciality_id);
-        });
-    }
+        if ($request->filled('subject_id')) {
+            $query->whereHas('tutorProfile.subjects', function ($q) use ($request) {
+                $q->where('subject_id', $request->subject_id);
+            });
+        }
+        if ($request->filled('speciality_id')) {
+            $query->whereHas('tutorProfile.specialities', function ($q) use ($request) {
+                $q->where('speciality_id', $request->speciality_id);
+            });
+        }
+
+
+
 
 
         $tutors = $query->paginate(10);
 
+        foreach($tutors as $tutor){
+
+            // return $tutor;
+            $tutorData = $tutor->tutorProfile;
+            // dd($tutorData);
+            $tutorData->total_review  = $tutorData->reviews->count();
+            $avg_review_rating = $tutorData->reviews->avg('rating');
+            $tutorData->avg_review_rating = round($avg_review_rating,1);
+        }
+
         if($tutors->isEmpty()){
             return $this->error([],'Tutors Not found.',404);
         }
+
 
         return $this->success($tutors,'All tutors',200);
     }
@@ -56,8 +70,11 @@ class StudentFindTutorController extends Controller
 
 
     public function tutorDetails($id){
-        $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialDays','tutorProfile.lessons','tutorProfile.specialities','tutorProfile.reviews')->whereHas('tutorProfile')->find($id);
+        $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.lessons','tutorProfile.specialities','tutorProfile.reviews')->whereHas('tutorProfile')->find($id);
 
+        $tutor->total_review = $tutor->tutorProfile->reviews->count();
+        $avg_review_rating = $tutor->tutorProfile->reviews->avg('rating');
+        $tutor->avg_review_rating = round($avg_review_rating,1);
         if(!$tutor){
             return $this->error([],'Tutor details Not found.',404);
         }

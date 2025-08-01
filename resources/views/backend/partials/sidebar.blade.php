@@ -70,7 +70,7 @@
                     </a>
                 </div>
                 <div data-kt-menu-trigger="click"
-                    class="menu-item {{ request()->routeIs(['admin.cms.banner.*','admin.cms.home.how_work.*','admin.cms.home.why.*']) ? 'active show' : '' }} menu-accordion">
+                    class="menu-item {{ request()->routeIs(['admin.cms.banner.*','admin.cms.home.how_work.*','admin.cms.home.why.*','admin.cms.home.become_tutor_how_work.*']) ? 'active show' : '' }} menu-accordion">
                     <span class="menu-link">
                         <span class="menu-icon">
                             <i class="fa-brands fa-readme" style="font-size: 20px;"></i>
@@ -96,6 +96,15 @@
                                     <span class="bullet bullet-dot"></span>
                                 </span>
                                 <span class="menu-title">How Works</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{{ route('admin.cms.home.become_tutor_how_work.index') }}"
+                                class="menu-link {{ request()->routeIs(['admin.cms.home.become_tutor_how_work.index']) ? 'active show' : '' }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Become tutor how Works</span>
                             </a>
                         </div>
 
