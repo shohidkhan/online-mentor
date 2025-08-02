@@ -70,6 +70,9 @@ class BecomeTutorHowWorkController extends Controller
         return view('backend.layouts.cms.tutor_home_work.create');
     }
 
+
+
+
     /**
      * Store a newly created resource in storage.
      */

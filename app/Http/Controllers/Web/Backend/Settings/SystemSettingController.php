@@ -54,6 +54,7 @@ class SystemSettingController extends Controller {
             $setting->favicon        = $request->favicon;
             $setting->description    = $request->description;
 
+
             if ($request->hasFile('logo')) {
                 $setting->logo = uploadImage($request->file('logo'), 'logos');
 

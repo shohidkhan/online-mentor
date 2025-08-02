@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\Api\CMS\BecomeTutorPageController;
+use App\Http\Controllers\Api\CMS\FindTutorPageController;
+use App\Http\Controllers\Api\CMS\HomepageController;
 use App\Http\Controllers\Api\Student\StudentBookLessonController;
 use App\Http\Controllers\Api\Student\StudentDashboardController;
 use App\Http\Controllers\Api\Student\StudentFindTutorController;
 use App\Http\Controllers\Api\Student\StudentProfileController;
 use App\Http\Controllers\Api\Student\StudentReviewController;
+use Database\Seeders\BecomeTutorHowWorkSeeder;
 use Illuminate\Support\Facades\Route;
 
 
@@ -35,3 +39,7 @@ Route::controller(StudentFindTutorController::class)->group(function(){
 });
 
 Route::get('/all-reviews',[StudentReviewController::class,'index']);
+
+Route::get('/home',[HomepageController::class,'index']);
+Route::get('/find-tutors',[FindTutorPageController::class,'index']);
+Route::get('/become-tutors',[BecomeTutorPageController::class,'index']);
