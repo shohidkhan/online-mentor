@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Chat\ChatController;
 use App\Http\Controllers\Api\CMS\BecomeTutorPageController;
 use App\Http\Controllers\Api\CMS\FindTutorPageController;
 use App\Http\Controllers\Api\CMS\HomepageController;
@@ -43,3 +44,9 @@ Route::get('/all-reviews',[StudentReviewController::class,'index']);
 Route::get('/home',[HomepageController::class,'index']);
 Route::get('/find-tutors',[FindTutorPageController::class,'index']);
 Route::get('/become-tutors',[BecomeTutorPageController::class,'index']);
+
+Route::controller(ChatController::class)->group(function () {
+        Route::post('/send-message/{id}', 'sendMessage');
+        Route::get('/chat/{id}', 'getChat');
+        Route::get('/conversations', 'conversations');
+});
