@@ -70,7 +70,7 @@
                     </a>
                 </div>
                 <div data-kt-menu-trigger="click"
-                    class="menu-item {{ request()->routeIs(['admin.cms.banner.*','admin.cms.home.how_work.*','admin.cms.home.why.*','admin.cms.home.become_tutor_how_work.*']) ? 'active show' : '' }} menu-accordion">
+                    class="menu-item {{ request()->routeIs(['admin.cms.banner.*','admin.cms.home.how_work.*','admin.cms.home.why.*','admin.cms.home.become_tutor_how_work.*','admin.cms.home.how_lesson_work.*','admin.cms.home.become_teacher.*','admin.cms.home.tutor_from_world.*','admin.cms.home.home_subject.*','admin.cms.home.tutor_earn_money.*','admin.cms.home.teach_with_syntax.*']) ? 'active show' : '' }} menu-accordion">
                     <span class="menu-link">
                         <span class="menu-icon">
                             <i class="fa-brands fa-readme" style="font-size: 20px;"></i>
@@ -99,12 +99,66 @@
                             </a>
                         </div>
                         <div class="menu-item">
+                            <a href="{{ route('admin.cms.home.become_teacher.index') }}"
+                                class="menu-link {{ request()->routeIs(['admin.cms.home.become_teacher.index']) ? 'active show' : '' }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">How Become Teacher</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{{ route('admin.cms.home.tutor_from_world.index') }}"
+                                class="menu-link {{ request()->routeIs(['admin.cms.home.tutor_from_world.index']) ? 'active show' : '' }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Home tutor from world</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{{ route('admin.cms.home.home_subject.index') }}"
+                                class="menu-link {{ request()->routeIs(['admin.cms.home.home_subject.index']) ? 'active show' : '' }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Home Subject</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
                             <a href="{{ route('admin.cms.home.become_tutor_how_work.index') }}"
                                 class="menu-link {{ request()->routeIs(['admin.cms.home.become_tutor_how_work.index']) ? 'active show' : '' }}">
                                 <span class="menu-bullet">
                                     <span class="bullet bullet-dot"></span>
                                 </span>
                                 <span class="menu-title">Become tutor how Works</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{{ route('admin.cms.home.tutor_earn_money.index') }}"
+                                class="menu-link {{ request()->routeIs(['admin.cms.home.tutor_earn_money.index']) ? 'active show' : '' }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Tutor Earn Money</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{{ route('admin.cms.home.how_lesson_work.index') }}"
+                                class="menu-link {{ request()->routeIs(['admin.cms.home.how_lesson_work.index']) ? 'active show' : '' }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">How lesson Works</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{{ route('admin.cms.home.teach_with_syntax.index') }}"
+                                class="menu-link {{ request()->routeIs(['admin.cms.home.teach_with_syntax.index']) ? 'active show' : '' }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Why Teach with Syntax</span>
                             </a>
                         </div>
 
