@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Chat\ChatController;
 use App\Http\Controllers\Web\Backend\DashboardController;
 use App\Http\Controllers\Web\Backend\FaqController;
 use Illuminate\Support\Facades\Route;
@@ -16,3 +17,5 @@ Route::controller(FaqController::class)->group(function () {
     Route::post('/faqs/status/{id}', 'status')->name('admin.faqs.status');
     Route::post('/faqs/destroy/{id}', 'destroy')->name('admin.faqs.destroy');
 });
+
+Route::get('/conversations',[ChatController::class,'conversations']);

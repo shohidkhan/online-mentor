@@ -81,4 +81,10 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Report::class);
     }
 
+    public function conversations()
+    {
+        return $this->belongsToMany(Conversation::class, 'participants');
+    }
+
+
 }

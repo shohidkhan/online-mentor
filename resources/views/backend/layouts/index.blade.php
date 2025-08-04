@@ -139,3 +139,68 @@
         </div>
     </section>
 @endsection
+@push('script')
+    <script>
+        $(document).ready(function() {
+            Echo.private('private-chat-channel.' + 1).listen('MessageSentEvent', (e) => {
+                console.log('Message Receiver:', e);
+            })
+
+
+            Echo.private('latest-message-channel.' + 1).listen('LatestMassageEvent', (e) => {
+                console.log('Unread Message count:', e);
+            })
+
+            Echo.private('total-unread-messages-count.' + 1).listen('UnreadMessagesCountEvent', (e) => {
+                console.log('total Unread Message count:', e);
+            })
+
+
+
+
+            async function fetchConnectedUserIdsAndInitEcho() {
+                const res = await fetch('http://richardsteve756_laravel.test/admin/conversations');
+                const data = await res.json();
+
+                const connectedUserIds = data.data.flatMap(convo =>
+                    convo.participants.map(p => p.user_id)
+                );
+
+                console.log("Connected user IDs:", connectedUserIds);
+
+                initPresenceChannel(connectedUserIds); // 👈 Pass into here
+            }
+
+            function initPresenceChannel(connectedUserIds) {
+                let updatedUsers = [];
+
+                Echo.join('online-users-channel')
+                    .here(users => {
+                        console.log("online users");
+                        console.log(users);
+                        updatedUsers = users.filter(user => connectedUserIds.includes(user.id));
+                        // console.log("online"+updatedUsers);
+                        updateOnlineUsers(updatedUsers);
+                    })
+                    .joining(user => {
+                        if (connectedUserIds.includes(user.id) && !updatedUsers.find(u => u.id === user.id)) {
+                            updatedUsers.push(user);
+                        }
+                        updateOnlineUsers(updatedUsers);
+                    })
+                    .leaving(user => {
+                        updatedUsers = updatedUsers.filter(u => u.id !== user.id);
+                        updateOnlineUsers(updatedUsers);
+                    });
+            }
+
+            function updateOnlineUsers(users) {
+                console.log('Filtered Online Users:', users);
+            }
+
+            fetchConnectedUserIdsAndInitEcho();
+
+
+        });
+    </script>
+@endpush

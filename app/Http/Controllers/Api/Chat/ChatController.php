@@ -26,7 +26,7 @@ class ChatController extends Controller
         $query = $user->conversations()
             ->with([
                 'participants' => function ($query)  {
-                    $query->with('user:id,first_name,last_name,company_name,avatar')->where('user_id', '!=', auth()->id());
+                    $query->with('user:id,name,avatar')->where('user_id', '!=', auth()->id());
 
                 },
                 'lastMessage:id,sender_id,receiver_id,conversation_id,message,type,is_read,created_at'
@@ -41,8 +41,7 @@ class ChatController extends Controller
             $query->whereHas('participants.user', function ($q) use ($search, $user) {
                 $q->where('id', '!=', $user->id)
                     ->where(function ($q2) use ($search) {
-                        $q2->where('first_name', 'like', '%' . $search . '%')
-                            ->orWhere('last_name', 'like', '%' . $search . '%');
+                        $q2->where('name', 'like', '%' . $search . '%');
                     });
 
 
@@ -82,7 +81,7 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        $messages = Message::with('sender:id,first_name,last_name,avatar', 'receiver:id,first_name,last_name,avatar')
+        $messages = Message::with('sender:id,name,avatar', 'receiver:id,name,avatar')
             ->select('id', 'sender_id', 'receiver_id', 'message', 'is_read', 'file_path', 'file_type', 'type', 'created_at')
             ->where(function ($query) use ($user, $id) {
                 $query->where('sender_id', $user->id)
@@ -118,7 +117,7 @@ class ChatController extends Controller
             return $this->error($validator->errors()->first());
         }
 
-
+        // dd($request->all());
         $user = auth()->user();
 
         // return $user;
@@ -182,18 +181,19 @@ class ChatController extends Controller
                 return $this->error([], 'Message not sent', 201);
             }
 
-            $receivedUser = User::find($id);
-            if($receivedUser->role == 'tutor'){
-                $student =  User::find($user->id);
-                $receivedUser->notify(new NewMessageNotification($student));
-            }
+            // $receivedUser = User::find($id);
+            // if($receivedUser->role == 'tutor'){
+            //     $student =  User::find($user->id);
+            //     $receivedUser->notify(new NewMessageNotification($student));
+            // }
 
             $totalUnread = Message::where('receiver_id', $id)
                                 ->where('is_read', false)
                                 ->count();
                                 $unreadMessageCount = Message::where('receiver_id', $id)->where('sender_id',$user->id)->where('is_read', false)->count();
 
-
+            // dd($data);
+            // return $this->success($data, 'Message sent successfully.', 200);
             broadcast(new MessageSentEvent($data));
 
             // # Broadcast the unread message
