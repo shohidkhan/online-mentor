@@ -28,6 +28,8 @@ Route::group(['middleware' => ['jwt.verify','student']], function () {
     Route::controller(StudentReviewController::class)->group(function(){
         Route::post('/review','store');
     });
+    
+    Route::get('/lesson/{id}/join-meeting', [StudentBookLessonController::class, 'joinMeeting']);
 });
 
 

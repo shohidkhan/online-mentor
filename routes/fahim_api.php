@@ -11,8 +11,7 @@ use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\EarningController;
-
-
+use App\Http\Controllers\Api\TutorAvailabilityController;
 
 
 // Tutor Dashboard API
@@ -38,6 +37,26 @@ Route::group(['middleware' => ['jwt.verify','tutor']], function () {
     Route::get('/tutor/earnings/history', [EarningController::class, 'earningHistory']);
 
 
+    Route::get('/days', [TutorAvailabilityController::class, 'days']);
+    Route::get('/slots', [TutorAvailabilityController::class, 'slots']);
+
+    Route::prefix('/tutor/availability')->group(function () {
+        Route::get('/', [TutorAvailabilityController::class, 'index']);
+
+        Route::post('/slots', [TutorAvailabilityController::class, 'storeSlots']);
+        Route::delete('/slots/{id}', [TutorAvailabilityController::class, 'deleteSlot']);
+
+        Route::get('/special-days', [TutorAvailabilityController::class, 'listSpecialDays']);
+        Route::post('/special-days', [TutorAvailabilityController::class, 'storeOrUpdateSpecialDay']);
+        Route::delete('/special-days/{id}', [TutorAvailabilityController::class, 'deleteSpecialDay']);
+    });
+
+
+    // Route::controller(TutorSpecialDayController::class)->prefix('tutor/special-days')->group(function () {
+    //     Route::post('/', 'storeOrUpdate');
+    //     Route::get('/',  'index'); 
+    //     Route::delete('/{id}', 'destroy');   
+    // });
 });
 
 Route::group(['middleware' => ['jwt.verify']], function() {
