@@ -11,7 +11,7 @@ class Lesson extends Model
 
     protected $fillable = [
         'tutor_profile_id', 'student_profile_id', 'subject_id',
-        'type', 'date', 'start_time', 'end_time', 'meeting_url','status','price','duration'
+        'type', 'date', 'start_time', 'end_time', 'meeting_url','google_event_id','status','price','duration'
     ];
 
     public function tutorProfile()

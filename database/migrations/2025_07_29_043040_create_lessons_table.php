@@ -23,6 +23,7 @@ return new class extends Migration
             $table->time('start_time');
             $table->time('end_time');
             $table->string('meeting_url')->nullable();
+            $table->string('google_event_id')->nullable();
             $table->enum('status', ['pending', 'completed', 'cancelled'])->default('pending');
             $table->timestamps();
         });
