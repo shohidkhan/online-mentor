@@ -28,7 +28,7 @@ Route::group(['middleware' => ['jwt.verify','student']], function () {
     Route::controller(StudentReviewController::class)->group(function(){
         Route::post('/review','store');
     });
-    
+
     Route::get('/lesson/{id}/join-meeting', [StudentBookLessonController::class, 'joinMeeting']);
 });
 
@@ -52,4 +52,10 @@ Route::controller(ChatController::class)->middleware('jwt.verify')->group(functi
         Route::post('/send-message/{id}', 'sendMessage');
         Route::get('/chat/{id}', 'getChat');
         Route::get('/conversations', 'conversations');
+});
+
+
+Route::controller(StudentBookLessonController::class)->group(function(){
+    Route::get('/checkout/success','checkoutSuccess')->name('checkout.success');
+    Route::get('/checkout/cancel','checkoutCancel')->name('checkout.cancel');
 });

@@ -39,14 +39,16 @@ class StripeConnectController extends Controller
             return $this->error([], 'Please complete your profile before connect your stripe account.', 404);
         }
 
-        // dd($tutorProfile);
+        // return $tutorProfile;
 
-        if ($tutorProfile->stripe_account_status == 'Enabled') {
+        if ($tutorProfile->stripe_account_status == 'Enabled' ) {
             return $this->error([], 'Your account is already connected.', 409);
         }
 
         try {
             $stripeAccountId = $this->stripeService->createOrRetrieveAccount($tutorProfile);
+
+            // return $stripeAccountId;
             $onBoardingLink = $this->stripeService->generateAccountLink($tutorProfile, $stripeAccountId, $request->success_redirect_url, $request->cancel_redirect_url);
 
             return response()->json([

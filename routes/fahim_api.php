@@ -91,3 +91,5 @@ Route::controller(StripeConnectController::class)->group(function () {
     Route::get('/connect/success', 'success')->name('connect.success');
     Route::get('/connect/cancel', 'cancel')->name('connect.cancel');
 });
+
+

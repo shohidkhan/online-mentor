@@ -29,6 +29,8 @@ class StripeService
             ],
         ]);
 
+
+
         $tutorProfile->fill([
             'stripe_account_id' => $account->id,
             'stripe_account_status' => 'Pending',
