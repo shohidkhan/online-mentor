@@ -106,13 +106,6 @@ class StudentBookLessonController extends Controller
         }
 
         // === Generate Google Meet Link ===
-        // $eventDetails = [
-        //     'summary' => 'Lesson with ' . $user->name,
-        //     'start' => $startDateTime,
-        //     'end' => $endDateTime
-        // ];
-
-        // $googleEvent = $this->googleCalendarService->createEventWithMeet($eventDetails);
         $tutorProfile = TutorProfile::with('user')->find($request->tutor_profile_id);
 
         if (!$tutorProfile) {
@@ -127,9 +120,8 @@ class StudentBookLessonController extends Controller
             'tutor_email' => $tutorProfile->user->email,
         ];
 
+
         $googleEvent = $this->googleCalendarService->createEventWithMeet($eventDetails);
-
-
 
         if (!$googleEvent) {
             return $this->error([], 'Failed to create Google Meet link', 500);
