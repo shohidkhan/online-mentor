@@ -53,13 +53,6 @@ Route::group(['middleware' => ['jwt.verify','tutor']], function () {
     });
 
     Route::post('/stripe/connect', [StripeConnectController::class, 'connect']);
-
-
-    // Route::controller(TutorSpecialDayController::class)->prefix('tutor/special-days')->group(function () {
-    //     Route::post('/', 'storeOrUpdate');
-    //     Route::get('/',  'index');
-    //     Route::delete('/{id}', 'destroy');
-    // });
 });
 
 Route::group(['middleware' => ['jwt.verify']], function() {
