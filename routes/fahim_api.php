@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\EarningController;
+use App\Http\Controllers\Api\StripeConnectController;
 use App\Http\Controllers\Api\TutorAvailabilityController;
 
 
@@ -24,7 +25,7 @@ Route::group(['middleware' => ['jwt.verify','tutor']], function () {
         Route::get('/calendar-days', 'calendarDays');
         Route::get('/calendar-slots', 'slotsForDate');
     });
-    
+
     Route::post('/tutor/onboarding', [TutorOnboardingController::class, 'store']);
     Route::get('/tutor/reviews', [ReviewController::class, 'tutorReviews']);
     Route::get('/student-profile/{id}', [StudentController::class, 'show']);
@@ -51,12 +52,7 @@ Route::group(['middleware' => ['jwt.verify','tutor']], function () {
         Route::delete('/special-days/{id}', [TutorAvailabilityController::class, 'deleteSpecialDay']);
     });
 
-
-    // Route::controller(TutorSpecialDayController::class)->prefix('tutor/special-days')->group(function () {
-    //     Route::post('/', 'storeOrUpdate');
-    //     Route::get('/',  'index'); 
-    //     Route::delete('/{id}', 'destroy');   
-    // });
+    Route::post('/stripe/connect', [StripeConnectController::class, 'connect']);
 });
 
 Route::group(['middleware' => ['jwt.verify']], function() {
@@ -82,5 +78,11 @@ Route::controller(HomeController::class)->group(function () {
 
 Route::get('/tutors/find', [TutorController::class, 'findTutors']);
 
+
+
+Route::controller(StripeConnectController::class)->group(function () {
+    Route::get('/connect/success', 'success')->name('connect.success');
+    Route::get('/connect/cancel', 'cancel')->name('connect.cancel');
+});
 
 

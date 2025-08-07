@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'stripe' =>[
+        'secret_key' => env('STRIPE_SECRET'),
+        'stripe_key' => env('STRIPE_KEY'),
+        'client_id' => env('STRIPE_CLIENT_ID'),
+    ],
+
 ];

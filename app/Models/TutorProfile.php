@@ -24,7 +24,9 @@ class TutorProfile extends Model
         'lesson_timezone',
         'lesson_price',
         'experience_range',
-        'second_languages'
+        'second_languages',
+        'stripe_account_status',
+        'stripe_account_id'
     ];
 
     protected $casts = [

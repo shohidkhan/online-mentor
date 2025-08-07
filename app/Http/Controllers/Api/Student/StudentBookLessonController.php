@@ -4,12 +4,18 @@ namespace App\Http\Controllers\Api\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
+use App\Models\Transaction;
 use App\Traits\ApiResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use App\Services\GoogleCalendarService;
-use Carbon\Carbon;
 use App\Models\TutorProfile;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Stripe\Checkout\Session;
+use Stripe\Stripe;
 
 class StudentBookLessonController extends Controller
 {
@@ -20,139 +26,95 @@ class StudentBookLessonController extends Controller
     public function __construct(GoogleCalendarService $googleCalendarService)
     {
         $this->googleCalendarService = $googleCalendarService;
+        Stripe::setApiKey(config('services.stripe.secret_key'));
     }
 
     public function bookLesson(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'tutor_profile_id' => 'required|exists:tutor_profiles,id',
-            'subject_id' => 'required|exists:subjects,id',
-            'type' => 'required|in:regular,trial',
-            'date' => 'required',
-            'price' => 'required|numeric',
-            'start_time' => 'required',
-            'end_time' => 'required'
-        ]);
-
-        if ($validator->fails()) {
-            return $this->error($validator->errors(), $validator->errors()->first(), 422);
-        }
+        $validated = $this->validateRequest($request);
+        if ($validated !== true) return $validated;
 
         $user = auth()->user();
         $studentProfile = $user->studentProfile;
+        $parsedDate = $this->parseDate($request->date);
+        $startDateTime = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->start_time}");
+        $endDateTime = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->end_time}");
 
-
-        // Handle date formats d-m-y or Y-m-d
-        $date = $request->date;
-        if (preg_match('/\d{2}-\d{2}-\d{2}/', $date)) {
-            $parsedDate = Carbon::createFromFormat('d-m-y', $date)->format('Y-m-d');
-        } else {
-            $parsedDate = Carbon::createFromFormat('Y-m-d', $date)->format('Y-m-d');
-        }
-
-        // Combine and convert to google meet format
-        $startDateTime = Carbon::createFromFormat('Y-m-d H:i', $parsedDate . ' ' . $request->start_time)->format('Y-m-d\TH:i:s');
-        $endDateTime = Carbon::createFromFormat('Y-m-d H:i', $parsedDate . ' ' . $request->end_time)->format('Y-m-d\TH:i:s');
-
-        // Prevent booking in past
-        if (Carbon::parse($startDateTime)->isPast()) {
+        if ($startDateTime->isPast()) {
             return $this->error([], 'You cannot book a lesson in the past.', 422);
         }
 
-        // Trial Lesson Restriction
-        if ($request->type == 'trial') {
-            $trialExists = Lesson::where('student_profile_id', $studentProfile->id)
-                ->where('type', 'trial')
-                ->exists();
+        $tutorProfile = TutorProfile::with('user')->find($request->tutor_profile_id);
+        if (!$tutorProfile) return $this->error([], 'Tutor not found', 404);
 
-            if ($trialExists) {
-                return $this->error([], 'You have already taken a trial class. Book a regular class.', 422);
-            }
-
-            // Force trial duration to 30 mins
-            $endDateTime = Carbon::createFromFormat('Y-m-d H:i', $parsedDate . ' ' . $request->start_time)
-                ->addMinutes(30)
-                ->format('Y-m-d\TH:i:s');
-
-            $request->end_time = Carbon::createFromFormat('Y-m-d\TH:i:s', $endDateTime)->format('H:i');
+        if ($request->type === 'trial' && $this->trialAlreadyTaken($request)) {
+            return $this->error([], 'You have already taken a trial class. Book a regular class.', 422);
         }
 
-        // Regular Class Duration Check
-        if ($request->type == 'regular') {
-            $duration = (strtotime($request->end_time) - strtotime($request->start_time)) / 60;
-            if (!in_array($duration, [30, 60, 90])) {
-                return $this->error([], 'Regular class duration must be 30, 60, or 90 minutes.', 422);
-            }
-        }
+        [$tutorFee, $adminFee, $tax, $serviceFee, $totalPrice, $duration, $endDateTime] =
+            $this->calculatePricing($request, $tutorProfile, $startDateTime, $endDateTime);
 
-        // Check Student & Tutor Availability
-        $isLessonExists = Lesson::where('student_profile_id', $studentProfile->id)
-            ->where('tutor_profile_id', $request->tutor_profile_id)
-            ->where('date', $parsedDate)
-            ->where('start_time', $request->start_time)
-            ->exists();
-
-        if ($isLessonExists) {
+        if ($this->timeSlotConflict($studentProfile->id, $tutorProfile->id, $parsedDate, $request->start_time)) {
             return $this->error([], 'You already have a lesson on this date & time.', 422);
         }
 
-        $isTutorBooked = Lesson::where('tutor_profile_id', $request->tutor_profile_id)
-            ->where('date', $parsedDate)
-            ->where('start_time', $request->start_time)
-            ->exists();
-
-        if ($isTutorBooked) {
+        if ($this->tutorUnavailable($tutorProfile->id, $parsedDate, $request->start_time)) {
             return $this->error([], 'Tutor is not available on this date & time.', 422);
         }
 
-        // === Generate Google Meet Link ===
-        // $eventDetails = [
-        //     'summary' => 'Lesson with ' . $user->name,
-        //     'start' => $startDateTime,
-        //     'end' => $endDateTime
-        // ];
-
-        // $googleEvent = $this->googleCalendarService->createEventWithMeet($eventDetails);
-        $tutorProfile = TutorProfile::with('user')->find($request->tutor_profile_id);
-
-        if (!$tutorProfile) {
-            return $this->error([], 'Tutor not found', 404);
-        }
-
-        $eventDetails = [
+        $googleEvent = $this->googleCalendarService->createEventWithMeet([
             'summary' => 'Lesson with ' . $user->name,
-            'start' => $startDateTime,
-            'end' => $endDateTime,
-            'student_email' => $studentProfile->user->email,
+            'start' => $startDateTime->toAtomString(),
+            'end' => $endDateTime->toAtomString(),
+            'student_email' => $user->email,
             'tutor_email' => $tutorProfile->user->email,
-        ];
-
-        $googleEvent = $this->googleCalendarService->createEventWithMeet($eventDetails);
-
-
-
-        if (!$googleEvent) {
-            return $this->error([], 'Failed to create Google Meet link', 500);
-        }
-
-        $lesson = Lesson::create([
-            'tutor_profile_id' => $request->tutor_profile_id,
-            'student_profile_id' => $studentProfile->id,
-            'subject_id' => $request->subject_id,
-            'type' => $request->type,
-            'date' => $parsedDate,
-            'price' => $request->price,
-            'start_time' => $request->start_time,
-            'end_time' => $request->end_time,
-            'duration' => (strtotime($request->end_time) - strtotime($request->start_time)) / 60,
-            'meeting_url' => $googleEvent['meet_link'],
-            'google_event_id' => $googleEvent['event_id'],
-            'status' => 'pending',
         ]);
 
-        $lesson->load('tutorProfile', 'studentProfile', 'subject');
+        if (!$googleEvent) return $this->error([], 'Failed to create Google Meet link', 500);
+        if (!$tutorProfile->stripe_account_id || $tutorProfile->stripe_account_status !== 'Enabled') {
+            return $this->error([], 'You can not book lesson for this tutor due to payment issue', 404);
+        }
 
-        return $this->success($lesson, 'Lesson Booked Successfully', 200);
+        $checkoutSession = Session::create([
+            'payment_method_types' => ['card'],
+            'line_items' => [[
+                'price_data' => [
+                    'currency' => 'usd',
+                    'unit_amount' => (int) round($totalPrice * 100),
+                    'product_data' => ['name' => $tutorProfile->user->name],
+                ],
+                'quantity' => 1,
+            ]],
+            'customer_email' => $user->email,
+            'mode' => 'payment',
+            'success_url' => route('checkout.success') . '?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => route('checkout.cancel') . '?redirect_url=' . $request->cancel_redirect_url,
+            'payment_intent_data' => [
+                'application_fee_amount' => (int) round(($adminFee + $tax + $serviceFee) * 100),
+                'transfer_data' => ['destination' => $tutorProfile->stripe_account_id],
+            ],
+            'metadata' => [
+                'student_profile_id' => $studentProfile->id,
+                'tutor_profile_id' => $tutorProfile->id,
+                'subject_id' => $request->subject_id,
+                'type' => $request->type,
+                'date' => $parsedDate,
+                'price' => $tutorProfile->lesson_price,
+                'start_time' => $request->start_time,
+                'end_time' => $endDateTime->format('H:i'),
+                'duration' => $duration,
+                'tax' => $tax,
+                'platform_fee' => $serviceFee,
+                'tutor_fee' => $tutorFee,
+                'admin_fee' => $adminFee,
+                'meeting_url' => $googleEvent['meet_link'],
+                'google_event_id' => $googleEvent['event_id'],
+                'success_redirect_url' => $request->success_redirect_url,
+                'cancel_redirect_url' => $request->cancel_redirect_url,
+            ],
+        ]);
+
+        return $this->success($checkoutSession->url, 'Payment URL generated.', 200);
     }
 
     public function rescheduleLesson(Request $request, $id)
@@ -163,109 +125,195 @@ class StudentBookLessonController extends Controller
             'end_time' => 'required',
         ]);
 
-        if ($validator->fails()) {
-            return $this->error($validator->errors(), $validator->errors()->first(), 422);
-        }
+        if ($validator->fails()) return $this->error($validator->errors(), $validator->errors()->first(), 422);
 
         $lesson = Lesson::find($id);
-
-        if (!$lesson) {
-            return $this->error([], 'Lesson not found', 404);
-        }
-
+        if (!$lesson) return $this->error([], 'Lesson not found', 404);
         if (in_array($lesson->status, ['completed', 'cancelled'])) {
-            return $this->error([], 'You can not reschedule this lesson', 422);
+            return $this->error([], 'Cannot reschedule this lesson', 422);
         }
 
-        // Handle date formats d-m-y or Y-m-d
-        $date = $request->date;
-        if (preg_match('/\d{2}-\d{2}-\d{2}/', $date)) {
-            $parsedDate = Carbon::createFromFormat('d-m-y', $date)->format('Y-m-d');
-        } else {
-            $parsedDate = Carbon::createFromFormat('Y-m-d', $date)->format('Y-m-d');
-        }
+        $parsedDate = $this->parseDate($request->date);
+        $start = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->start_time}");
+        $end = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->end_time}");
 
-        // Combine and convert to RFC3339
-        $startDateTime = Carbon::createFromFormat('Y-m-d H:i', $parsedDate . ' ' . $request->start_time)->format('Y-m-d\TH:i:s');
-        $endDateTime = Carbon::createFromFormat('Y-m-d H:i', $parsedDate . ' ' . $request->end_time)->format('Y-m-d\TH:i:s');
-
-        // Update Google Calendar Event
-        $eventDetails = [
+        $event = $this->googleCalendarService->updateEventWithMeet([
             'event_id' => $lesson->google_event_id,
             'summary' => 'Rescheduled Lesson with ' . $lesson->studentProfile->user->name,
-            'start' => $startDateTime,
-            'end' => $endDateTime
-        ];
+            'start' => $start->toAtomString(),
+            'end' => $end->toAtomString()
+        ]);
 
-        $updatedEvent = $this->googleCalendarService->updateEventWithMeet($eventDetails);
-
-        if (!$updatedEvent) {
-            return $this->error([], 'Failed to update Google Meet link', 500);
-        }
+        if (!$event) return $this->error([], 'Failed to update Google Meet link', 500);
 
         $lesson->update([
             'date' => $parsedDate,
             'start_time' => $request->start_time,
             'end_time' => $request->end_time,
-            'duration' => (strtotime($request->end_time) - strtotime($request->start_time)) / 60,
-            'meeting_url' => $updatedEvent['meet_link'],
+            'duration' => $end->diffInMinutes($start),
+            'meeting_url' => $event['meet_link'],
         ]);
 
         return $this->success($lesson, 'Lesson Rescheduled Successfully', 200);
     }
 
-    
-public function joinMeeting($id)
-{
-    $lesson = Lesson::find($id);
+    public function joinMeeting($id)
+    {
+        $lesson = Lesson::find($id);
+        if (!$lesson) return $this->error([], 'Lesson not found', 404);
 
-    if (!$lesson) {
-        return $this->error([], 'Lesson not found', 404);
+        $now = now();
+        $tutorTz = $lesson->tutorProfile->timezone ?? 'UTC';
+        $studentTz = $lesson->studentProfile->timezone ?? 'UTC';
+
+        $start = Carbon::parse("{$lesson->date} {$lesson->start_time}", $tutorTz);
+        $end = Carbon::parse("{$lesson->date} {$lesson->end_time}", $tutorTz);
+        $earlyJoin = $start->copy()->subMinutes(15);
+        $nowTutor = $now->copy()->setTimezone($tutorTz);
+
+        if ($nowTutor->lt($earlyJoin)) {
+            return $this->error([], 'You can join 15 minutes before the meeting.', 403);
+        }
+
+        if ($nowTutor->gt($end)) {
+            return $this->error([], 'Meeting finished, link expired.', 403);
+        }
+
+        return $this->success([
+            'meeting_url' => $lesson->meeting_url,
+            'start_time' => $start->copy()->setTimezone($studentTz),
+            'end_time' => $end->copy()->setTimezone($studentTz)
+        ], 'You can now join the meeting', 200);
     }
 
-    $now = now(); // Get current time in UTC (default for Laravel)
+    public function checkoutSuccess(Request $request)
+    {
+        if (!$request->query('session_id')) {
+            return $this->error([], 'Session ID not found.', 200);
+        }
 
-    // Tutor's and student's timezone, adjust based on the stored values
-    $tutorTimezone = $lesson->tutorProfile->timezone ?? 'UTC'; // Default to UTC if no timezone set
-    $studentTimezone = $lesson->studentProfile->timezone ?? 'UTC'; // Default to UTC if no timezone set
+        DB::beginTransaction();
+        try {
+            $session = Session::retrieve($request->query('session_id'));
+            $m = $session->metadata;
 
-    // Convert the current time to the tutor's and student's local timezones
-    $nowInTutorTimezone = $now->copy()->setTimezone($tutorTimezone);
-    $nowInStudentTimezone = $now->copy()->setTimezone($studentTimezone);
+            $lesson = Lesson::create([
+                'tutor_profile_id' => $m->tutor_profile_id,
+                'student_profile_id' => $m->student_profile_id,
+                'subject_id' => $m->subject_id,
+                'type' => $m->type,
+                'date' => $m->date,
+                'price' => $m->price,
+                'start_time' => $m->start_time,
+                'end_time' => $m->end_time,
+                'meeting_url' => $m->meeting_url,
+                'google_event_id' => $m->google_event_id,
+                'duration' => (strtotime($m->end_time) - strtotime($m->start_time)) / 60,
+                'status' => 'pending',
+            ]);
 
-    // Convert the meeting times to the tutor's local timezone
-    $startDateTime = Carbon::parse($lesson->date . ' ' . $lesson->start_time)->setTimezone($tutorTimezone);
-    $endDateTime = Carbon::parse($lesson->date . ' ' . $lesson->end_time)->setTimezone($tutorTimezone);
+            Transaction::create([
+                'lesson_id' => $lesson->id,
+                'tutor_profile_id' => $m->tutor_profile_id,
+                'student_profile_id' => $m->student_profile_id,
+                'platform_fee' => $m->platform_fee,
+                'tutor_fee' => $m->tutor_fee,
+                'admin_fee' => $m->admin_fee,
+                'tax' => $m->tax,
+            ]);
 
-    // Calculate the early join time (15 minutes before start)
-    $earlyJoinTime = $startDateTime->subMinutes(15);
-
-    // Debugging: Log the relevant times
-    \Log::debug("Current Time (Tutor): " . $nowInTutorTimezone);
-    \Log::debug("Current Time (Student): " . $nowInStudentTimezone);
-    \Log::debug("Start Time: " . $startDateTime);
-    \Log::debug("Early Join Time: " . $earlyJoinTime);
-
-    // Check if the current time is before the early join time in tutor's timezone
-    if ($nowInTutorTimezone->lt($earlyJoinTime)) {
-        return $this->error([], 'You can join the meeting 15 minutes before the start time.', 403);
+            DB::commit();
+            return redirect($m->success_redirect_url);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return $this->error([], $e->getMessage(), 500);
+        }
     }
 
-    // Check if the current time is after the end time in tutor's timezone
-    if ($nowInTutorTimezone->gt($endDateTime)) {
-        return $this->error([], 'Meeting finished, link expired.', 403);
+    public function checkoutCancel(Request $request)
+    {
+        return redirect($request->cancel_redirect_url);
     }
 
-    // Return the meeting URL if everything is valid, and also the times converted to the student's timezone
-    $startDateTimeInStudentTimezone = $startDateTime->setTimezone($studentTimezone);
-    $endDateTimeInStudentTimezone = $endDateTime->setTimezone($studentTimezone);
+    // === Helpers ===
 
-    return $this->success([
-        'meeting_url' => $lesson->meeting_url,
-        'start_time' => $startDateTimeInStudentTimezone,  // Time in student's local timezone
-        'end_time' => $endDateTimeInStudentTimezone     // Time in student's local timezone
-    ], 'You can now join the meeting', 200);
-}
+    protected function validateRequest($request)
+    {
+        $validator = Validator::make($request->all(), [
+            'tutor_profile_id' => 'required|exists:tutor_profiles,id',
+            'subject_id' => 'required|exists:subjects,id',
+            'type' => 'required|in:regular,trial',
+            'date' => 'required',
+            'start_time' => 'required',
+            'end_time' => 'required',
+            'success_redirect_url' => 'required|url',
+            'cancel_redirect_url' => 'required|url',
+        ]);
 
+        return $validator->fails()
+            ? $this->error($validator->errors(), $validator->errors()->first(), 422)
+            : true;
+    }
 
+    protected function parseDate($date)
+    {
+        return preg_match('/\d{2}-\d{2}-\d{2}/', $date)
+            ? Carbon::createFromFormat('d-m-y', $date)->format('Y-m-d')
+            : Carbon::createFromFormat('Y-m-d', $date)->format('Y-m-d');
+    }
+
+    protected function trialAlreadyTaken($request)
+    {
+        return Lesson::where([
+            'tutor_profile_id' => $request->tutor_profile_id,
+            'type' => 'trial'
+        ])->exists();
+    }
+
+    protected function calculatePricing($request, $tutorProfile, $start, $end)
+    {
+        $serviceFee = 5;
+        $duration = (strtotime($request->end_time) - strtotime($request->start_time)) / 60;
+
+        if ($request->type === 'trial') {
+            $lessonPrice = $tutorProfile->lesson_price / 2;
+            $tutorFee = $lessonPrice / 2;
+            $adminFee = $lessonPrice / 2;
+            $tax = round($lessonPrice * 0.1);
+            $total = $tutorFee + $adminFee + $tax + $serviceFee;
+
+            $end = $start->copy()->addMinutes(30);
+            return [$tutorFee, $adminFee, $tax, $serviceFee, $total, 30, $end];
+        }
+
+        if (!in_array($duration, [30, 60, 90])) {
+            throw new Exception('Invalid duration for regular class.');
+        }
+
+        $tutorFee = round($tutorProfile->lesson_price * 0.75, 2);
+        $adminFee = round($tutorProfile->lesson_price * 0.25, 2);
+        $tax = round($tutorProfile->lesson_price * 0.1, 2);
+        $total = $tutorFee + $adminFee + $tax + $serviceFee;
+
+        return [$tutorFee, $adminFee, $tax, $serviceFee, $total, $duration, $end];
+    }
+
+    protected function timeSlotConflict($studentId, $tutorId, $date, $time)
+    {
+        return Lesson::where([
+            'student_profile_id' => $studentId,
+            'tutor_profile_id' => $tutorId,
+            'date' => $date,
+            'start_time' => $time
+        ])->exists();
+    }
+
+    protected function tutorUnavailable($tutorId, $date, $time)
+    {
+        return Lesson::where([
+            'tutor_profile_id' => $tutorId,
+            'date' => $date,
+            'start_time' => $time
+        ])->exists();
+    }
 }

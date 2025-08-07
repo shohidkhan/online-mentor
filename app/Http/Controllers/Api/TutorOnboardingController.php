@@ -21,7 +21,6 @@ class TutorOnboardingController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            // 'user_id'               => 'required|exists:users,id',
             'first_name'            => 'required|string',
             'last_name'             => 'required|string',
             'country'               => 'required|string',
