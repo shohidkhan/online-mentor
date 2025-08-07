@@ -30,6 +30,8 @@ return new class extends Migration
             $table->string('lesson_timezone');
             $table->decimal('lesson_price', 8, 2);
             $table->string('experience_range');
+             $table->string('stripe_account_id')->nullable();
+            $table->enum('stripe_account_status', ['Enabled', 'Rejected', 'pending'])->default('pending');
             $table->timestamps();
         });
     }
