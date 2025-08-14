@@ -139,6 +139,9 @@
         </div>
     </section>
 @endsection
+
+
+
 @push('script')
     <script>
         $(document).ready(function() {

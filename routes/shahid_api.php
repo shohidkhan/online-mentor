@@ -47,6 +47,10 @@ Route::get('/home',[HomepageController::class,'index']);
 Route::get('/find-tutors',[FindTutorPageController::class,'index']);
 Route::get('/become-tutors',[BecomeTutorPageController::class,'index']);
 
+
+
+
+
 // chatting routes here
 Route::controller(ChatController::class)->middleware('jwt.verify')->group(function () {
         Route::post('/send-message/{id}', 'sendMessage');
