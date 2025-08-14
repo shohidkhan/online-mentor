@@ -308,8 +308,7 @@ class StudentBookLessonController extends Controller
         ])->exists();
     }
 
-    protected function tutorUnavailable($tutorId, $date, $time)
-    {
+    protected function tutorUnavailable($tutorId, $date, $time){
         return Lesson::where([
             'tutor_profile_id' => $tutorId,
             'date' => $date,
