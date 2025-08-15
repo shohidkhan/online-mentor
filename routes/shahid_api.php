@@ -47,13 +47,16 @@ Route::get('/home',[HomepageController::class,'index']);
 Route::get('/find-tutors',[FindTutorPageController::class,'index']);
 Route::get('/become-tutors',[BecomeTutorPageController::class,'index']);
 
+
+
+
+
 // chatting routes here
 Route::controller(ChatController::class)->middleware('jwt.verify')->group(function () {
         Route::post('/send-message/{id}', 'sendMessage');
         Route::get('/chat/{id}', 'getChat');
         Route::get('/conversations', 'conversations');
 });
-
 
 Route::controller(StudentBookLessonController::class)->group(function(){
     Route::get('/checkout/success','checkoutSuccess')->name('checkout.success');
