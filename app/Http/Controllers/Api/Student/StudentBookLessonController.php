@@ -252,6 +252,15 @@ class StudentBookLessonController extends Controller
             'cancel_redirect_url' => 'required|url',
         ]);
 
+        // duration must be 30, 60, or 90 minutes
+        $start = strtotime($request->start_time);
+        $end = strtotime($request->end_time);
+        $duration = ($end - $start) / 60;
+
+        if (!in_array($duration, [30, 60, 90])) {
+            return $this->error([], 'Lesson duration must be 30, 60, or 90 minutes.', 422);
+        }
+
         return $validator->fails()
             ? $this->error($validator->errors(), $validator->errors()->first(), 422)
             : true;

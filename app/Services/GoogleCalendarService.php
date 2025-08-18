@@ -36,28 +36,6 @@ class GoogleCalendarService
         $this->calendarService = new Google_Service_Calendar($this->client);
     }
 
-    // public function createEventWithMeet($eventDetails)
-    // {
-    //     $event = new Google_Service_Calendar_Event([
-    //         'summary' => $eventDetails['summary'],
-    //         'start' => ['dateTime' => $eventDetails['start'], 'timeZone' => 'Asia/Dhaka'],
-    //         'end' => ['dateTime' => $eventDetails['end'], 'timeZone' => 'Asia/Dhaka'],
-    //         'conferenceData' => [
-    //             'createRequest' => [
-    //                 'conferenceSolutionKey' => ['type' => 'hangoutsMeet'],
-    //                 'requestId' => uniqid(),
-    //             ],
-    //         ],
-    //     ]);
-
-    //     $createdEvent = $this->calendarService->events->insert('primary', $event, ['conferenceDataVersion' => 1]);
-
-    //     return [
-    //         'event_id' => $createdEvent->id,
-    //         'meet_link' => $createdEvent->conferenceData->entryPoints[0]->uri
-    //     ];
-    // }
-
     public function createEventWithMeet($eventDetails)
     {
         $event = new Google_Service_Calendar_Event([
