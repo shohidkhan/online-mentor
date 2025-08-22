@@ -14,18 +14,14 @@ class CountryHelper
             return null;
         }
 
-        // Cache key for quick lookup
         $cacheKey = 'country_flag_' . strtolower(str_replace(' ', '_', $countryName));
 
         return Cache::rememberForever($cacheKey, function () use ($countryName) {
             try {
-                // Call RestCountries API
                 $response = Http::timeout(10)->get("https://restcountries.com/v3.1/name/" . urlencode($countryName));
-
                 if ($response->failed()) {
                     return null;
                 }
-
                 $data = $response->json();
 
                 if (!empty($data) && isset($data[0]['cca2'])) {
