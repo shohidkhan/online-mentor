@@ -35,7 +35,7 @@ class HomeBecomeTeacherController extends Controller
         $request->validate([
             'title' => 'required|string',
             'sub_title' => 'required|string',
-            'image_url' => 'required|mimes:png,jpg',
+            'image_url' => 'nullable|mimes:png,jpg',
             'description' => 'required|string',
         ]);
 
