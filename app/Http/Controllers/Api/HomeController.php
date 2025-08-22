@@ -8,7 +8,7 @@ use App\Models\Subject;
 use App\Models\TutorProfile;
 use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\DB;
-
+use App\Helpers\CountryHelper;
 
 class HomeController extends Controller
 {
@@ -36,6 +36,12 @@ class HomeController extends Controller
         if ($tutorsCount->isEmpty()) {
             return $this->error([], 'No tutor data found for countries', 404);
         }
+
+        // Attach flag for each country
+        $tutorsCount->transform(function ($item) {
+            $item->flag = CountryHelper::getFlagUrl($item->country);
+            return $item;
+        });
 
         return $this->success($tutorsCount, 'Tutors count by country fetched successfully', 200);
     }
