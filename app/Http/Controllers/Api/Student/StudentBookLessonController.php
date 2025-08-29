@@ -54,7 +54,7 @@ class StudentBookLessonController extends Controller
         [$tutorFee, $adminFee, $tax, $serviceFee, $totalPrice, $duration, $endDateTime] =
             $this->calculatePricing($request, $tutorProfile, $startDateTime, $endDateTime);
 
-        return [$studentProfile->id, $tutorProfile->id];
+        // return [$studentProfile->id, $tutorProfile->id];
 
         if ($this->timeSlotConflict($studentProfile->id, $tutorProfile->id, $parsedDate, $request->start_time)) {
             return $this->error([], 'You already have a lesson on this date & time.', 422);
