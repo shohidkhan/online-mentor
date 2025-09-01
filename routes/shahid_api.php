@@ -35,10 +35,10 @@ Route::group(['middleware' => ['jwt.verify','student']], function () {
 
 Route::controller(StudentFindTutorController::class)->group(function(){
     Route::get('/tutors','index');
-    Route::get('/tutors/{id}/details','tutorDetails');
+    Route::get('/tutors/{id}/details','tutorDetails')->middleware('jwt.verify');
 
-    Route::get("/tutor/{id}/schedules","tutorSchedules");
-    Route::get("/tutor/{tutor_profile_id}/schedule/{id}/slots","tutorScheduleSlots");
+    Route::get("/tutor/{id}/schedules","tutorSchedules")->middleware('jwt.verify');
+    Route::get("/tutor/{tutor_profile_id}/schedule/{id}/slots","tutorScheduleSlots")->middleware('jwt.verify');
 });
 
 Route::get('/all-reviews',[StudentReviewController::class,'index']);
