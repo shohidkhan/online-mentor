@@ -12,7 +12,6 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Stripe\Checkout\Session;
 use Stripe\Stripe;
@@ -36,38 +35,43 @@ class StudentBookLessonController extends Controller
 
         $user = auth()->user();
         $studentProfile = $user->studentProfile;
-        $parsedDate = $this->parseDate($request->date);
-        $startDateTime = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->start_time}");
-        $endDateTime = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->end_time}");
-
-        if ($startDateTime->isPast()) {
-            return $this->error([], 'You cannot book a lesson in the past.', 422);
-        }
-
         $tutorProfile = TutorProfile::with('user')->find($request->tutor_profile_id);
         if (!$tutorProfile) return $this->error([], 'Tutor not found', 404);
+
+        $timezone = $request->timezone ?? $studentProfile->timezone ?? 'UTC';
+        $parsedDate = $this->parseDate($request->date);
+
+        // Parse start/end in student timezone
+        $startDateTime = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->start_time}", $timezone);
+        $endDateTime   = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->end_time}", $timezone);
+
+        // Convert to UTC for DB and calendar
+        $startUTC = $startDateTime->copy()->setTimezone('UTC');
+        $endUTC   = $endDateTime->copy()->setTimezone('UTC');
+
+        if ($startUTC->isPast()) {
+            return $this->error([], 'You cannot book a lesson in the past.', 422);
+        }
 
         if ($request->type === 'trial' && $this->trialAlreadyTaken($request)) {
             return $this->error([], 'You have already taken a trial class. Book a regular class.', 422);
         }
 
-        [$tutorFee, $adminFee, $tax, $serviceFee, $totalPrice, $duration, $endDateTime] =
-            $this->calculatePricing($request, $tutorProfile, $startDateTime, $endDateTime);
+        [$tutorFee, $adminFee, $tax, $serviceFee, $totalPrice, $duration, $endUTC] =
+            $this->calculatePricing($request, $tutorProfile, $startUTC, $endUTC);
 
-        // return [$studentProfile->id, $tutorProfile->id];
-
-        if ($this->timeSlotConflict($studentProfile->id, $tutorProfile->id, $parsedDate, $request->start_time)) {
+        if ($this->timeSlotConflict($studentProfile->id, $tutorProfile->id, $startUTC, $endUTC)) {
             return $this->error([], 'You already have a lesson on this date & time.', 422);
         }
 
-        if ($this->tutorUnavailable($tutorProfile->id, $parsedDate, $request->start_time)) {
+        if ($this->tutorUnavailable($tutorProfile->id, $startUTC, $endUTC)) {
             return $this->error([], 'Tutor is not available on this date & time.', 422);
         }
 
         $googleEvent = $this->googleCalendarService->createEventWithMeet([
             'summary' => 'Lesson with ' . $user->name,
-            'start' => $startDateTime->toAtomString(),
-            'end' => $endDateTime->toAtomString(),
+            'start' => $startUTC->toAtomString(),
+            'end' => $endUTC->toAtomString(),
             'student_email' => $user->email,
             'tutor_email' => $tutorProfile->user->email,
         ]);
@@ -102,8 +106,8 @@ class StudentBookLessonController extends Controller
                 'type' => $request->type,
                 'date' => $parsedDate,
                 'price' => $tutorProfile->lesson_price,
-                'start_time' => $request->start_time,
-                'end_time' => $endDateTime->format('H:i'),
+                'start_time' => $startUTC->format('H:i'),
+                'end_time' => $endUTC->format('H:i'),
                 'duration' => $duration,
                 'tax' => $tax,
                 'platform_fee' => $serviceFee,
@@ -135,9 +139,10 @@ class StudentBookLessonController extends Controller
             return $this->error([], 'Cannot reschedule this lesson', 422);
         }
 
+        $timezone = $lesson->studentProfile->timezone ?? 'UTC';
         $parsedDate = $this->parseDate($request->date);
-        $start = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->start_time}");
-        $end = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->end_time}");
+        $start = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->start_time}", $timezone)->setTimezone('UTC');
+        $end   = Carbon::createFromFormat('Y-m-d H:i', "{$parsedDate} {$request->end_time}", $timezone)->setTimezone('UTC');
 
         $event = $this->googleCalendarService->updateEventWithMeet([
             'event_id' => $lesson->google_event_id,
@@ -150,8 +155,8 @@ class StudentBookLessonController extends Controller
 
         $lesson->update([
             'date' => $parsedDate,
-            'start_time' => $request->start_time,
-            'end_time' => $request->end_time,
+            'start_time' => $start->format('H:i'),
+            'end_time' => $end->format('H:i'),
             'duration' => $end->diffInMinutes($start),
             'meeting_url' => $event['meet_link'],
         ]);
@@ -168,8 +173,8 @@ class StudentBookLessonController extends Controller
         $tutorTz = $lesson->tutorProfile->timezone ?? 'UTC';
         $studentTz = $lesson->studentProfile->timezone ?? 'UTC';
 
-        $start = Carbon::parse("{$lesson->date} {$lesson->start_time}", $tutorTz);
-        $end = Carbon::parse("{$lesson->date} {$lesson->end_time}", $tutorTz);
+        $start = Carbon::parse($lesson->start_time, 'UTC')->setTimezone($tutorTz);
+        $end   = Carbon::parse($lesson->end_time, 'UTC')->setTimezone($tutorTz);
         $earlyJoin = $start->copy()->subMinutes(15);
         $nowTutor = $now->copy()->setTimezone($tutorTz);
 
@@ -183,8 +188,8 @@ class StudentBookLessonController extends Controller
 
         return $this->success([
             'meeting_url' => $lesson->meeting_url,
-            'start_time' => $start->copy()->setTimezone($studentTz),
-            'end_time' => $end->copy()->setTimezone($studentTz)
+            'start_time' => Carbon::parse($lesson->start_time, 'UTC')->setTimezone($studentTz),
+            'end_time' => Carbon::parse($lesson->end_time, 'UTC')->setTimezone($studentTz)
         ], 'You can now join the meeting', 200);
     }
 
@@ -309,21 +314,22 @@ class StudentBookLessonController extends Controller
         return [$tutorFee, $adminFee, $tax, $serviceFee, $total, $duration, $end];
     }
 
-    protected function timeSlotConflict($studentId, $tutorId, $date, $time)
+    protected function timeSlotConflict($studentId, $tutorId, $startUTC, $endUTC)
     {
-        return Lesson::where([
-            'student_profile_id' => $studentId,
-            'tutor_profile_id' => $tutorId,
-            'date' => $date,
-            'start_time' => $time
-        ])->exists();
+        return Lesson::where('student_profile_id', $studentId)
+            ->where('tutor_profile_id', $tutorId)
+            ->where(function($q) use ($startUTC, $endUTC) {
+                $q->whereBetween('start_time', [$startUTC->format('H:i'), $endUTC->format('H:i')])
+                  ->orWhereBetween('end_time', [$startUTC->format('H:i'), $endUTC->format('H:i')]);
+            })->exists();
     }
 
-    protected function tutorUnavailable($tutorId, $date, $time){
-        return Lesson::where([
-            'tutor_profile_id' => $tutorId,
-            'date' => $date,
-            'start_time' => $time
-        ])->exists();
+    protected function tutorUnavailable($tutorId, $startUTC, $endUTC)
+    {
+        return Lesson::where('tutor_profile_id', $tutorId)
+            ->where(function($q) use ($startUTC, $endUTC) {
+                $q->whereBetween('start_time', [$startUTC->format('H:i'), $endUTC->format('H:i')])
+                  ->orWhereBetween('end_time', [$startUTC->format('H:i'), $endUTC->format('H:i')]);
+            })->exists();
     }
 }
