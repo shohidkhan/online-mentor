@@ -12,7 +12,7 @@ class TutorProfileController extends Controller
 {
     use ApiResponse;
 
-    public function updateSettings(Request $request)
+   public function updateSettings(Request $request)
     {
         $user = auth()->user();
 
@@ -20,9 +20,9 @@ class TutorProfileController extends Controller
             return $this->error([],'Unauthorized',403);
         }
 
-        // Update user fields
+        // Update user fields (except avatar, handled separately)
         $userFields = [
-            'gender', 'date_of_birth', 'avatar',
+            'gender', 'date_of_birth',
             'lesson_reminder', 'payment_remider', 'message_alert'
         ];
 
@@ -30,6 +30,11 @@ class TutorProfileController extends Controller
             if ($request->has($field)) {
                 $user->$field = $request->$field;
             }
+        }
+
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            $user->avatar = uploadImage($request->file('avatar'), 'avatars');
         }
 
         // Full name handling
@@ -47,7 +52,7 @@ class TutorProfileController extends Controller
 
         $tutorProfile = $user->tutorProfile;
 
-        // File upload handling
+        // File upload handling for tutor profile
         if ($request->hasFile('photo')) {
             $tutorProfile->photo_path = uploadImage($request->file('photo'), 'tutor_photos');
         }
@@ -74,11 +79,11 @@ class TutorProfileController extends Controller
             }
         }
 
-        if ($request->has('languages')) {
-            $tutorProfile->languages = is_array($request->languages)
-                ? implode(',', $request->languages)
-                : $request->languages;
-        }
+        // if ($request->has('languages')) {
+        //     $tutorProfile->languages = is_array($request->languages)
+        //         ? implode(',', $request->languages)
+        //         : $request->languages;
+        // }
 
         $tutorProfile->save();
 
@@ -87,7 +92,7 @@ class TutorProfileController extends Controller
             $tutorProfile->subjects()->sync($request->subjects);
         }
 
-
+        // Sync specializations
         if ($request->has('specializations') && is_array($request->specializations)) {
             $specialtyIds = [];
             foreach ($request->specializations as $name) {
@@ -109,5 +114,5 @@ class TutorProfileController extends Controller
 
         return $this->success($data,'Tutor settings updated successfully',200);
     }
-   
+
 }
