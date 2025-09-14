@@ -16,13 +16,13 @@ class SystemSettingSeeder extends Seeder
         SystemSetting::insert([
             [
                 'id'             => 1,
-                'title'          => 'The Title',
-                'email'          => 'support@gmail.com',
-                'system_name'    => 'Laravel Stater Kit',
-                'copyright_text' => 'Copyright © 2017 - 2024 DESIGN AND DEVELOPED BY ❤️',
-                'logo'           => null,
-                'favicon'        => null,
-                'description'    => 'The Description',
+                'title'          => 'VARONA ACADEMY',
+                'email'          => 'info@varonaacademy.com',
+                'system_name'    => 'VARONA ACADEMY',
+                'copyright_text' => 'VARONA ACADEMY © 2025',
+                'logo'           => 'frontend/varona_academy_logo.png',
+                'favicon'        => 'frontend/varona_academy_logo.png',
+                'description'    => 'Varona Academy',
                 'created_at'     => Carbon::now(),
             ],
         ]);
