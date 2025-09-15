@@ -472,7 +472,7 @@ TutorProfile::insert([
                 'native_languages' => 'portuguese',
                 'education_background' => 'Bsc in Computer Science',
                 'certifications' => '/frontend/crt.pdf',
-                'photo_path' => '/frontend/Portuguese Teacher _2_8.1.25_ .jpg',
+                'photo_path' => '/frontend/Portuguese Teacher _2_8.1.25_.jpg',
                 'video_path' => '/frontend/vdo.mp4',
                 'lesson_timezone' =>   'Europe/portugal',
                 'lesson_price' => '20',
