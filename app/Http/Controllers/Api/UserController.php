@@ -18,17 +18,34 @@ class UserController extends Controller {
      *
      * @return \Illuminate\Http\JsonResponse  JSON response with success or error.
      */
+public function userData()
+{
+    $user = auth()->user();
 
-    public function userData() {
-
-        $user = auth()->user();
-
-        if (!$user) {
-            return $this->error([], 'User Not Found', 404);
-        }
-
-        return $this->success($user, 'User data fetched successfully', 200);
+    if (!$user) {
+        return $this->error([], 'User Not Found', 404);
     }
+
+    // Eager load profile depending on role
+    if ($user->role === 'tutor') {
+        $user->load('tutorProfile.subjects', 'tutorProfile.availabilities', 'tutorProfile.reviews');
+    } elseif ($user->role === 'student') {
+        $user->load('studentProfile.subjects', 'studentProfile.lessons', 'studentProfile.reviews');
+    }
+
+    return $this->success($user, 'User data fetched successfully', 200);
+}
+
+    // public function userData() {
+
+    //     $user = auth()->user();
+
+    //     if (!$user) {
+    //         return $this->error([], 'User Not Found', 404);
+    //     }
+
+    //     return $this->success($user, 'User data fetched successfully', 200);
+    // }
 
     /**
      * Update User Information
@@ -82,6 +99,7 @@ class UserController extends Controller {
             return $this->error([], $e->getMessage(), 500);
         }
     }
+
 
      /**
      * Change Login User Password

@@ -332,8 +332,7 @@ class TeacherSeeder extends Seeder
             ],
         ]);
 
-
-        TutorProfile::insert([
+TutorProfile::insert([
             [
                 'user_id' => 4,
                 'first_name' => 'Marco',
@@ -352,7 +351,6 @@ class TeacherSeeder extends Seeder
                 'lesson_price' => '10',
                 'experience_range' => '5',
             ],
-
             [
                 'user_id' => 5,
                 'first_name' => 'Giulia',
