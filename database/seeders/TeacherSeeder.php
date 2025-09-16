@@ -842,6 +842,7 @@ TutorProfile::insert([
                 'lesson_price' => '20',
                 'experience_range' => '9',
             ],
+
             [
                 'user_id' => 32,
                 'first_name' => 'Khusi ',
@@ -854,7 +855,7 @@ TutorProfile::insert([
                 'native_languages' => 'Mandarin',
                 'education_background' => 'Bsc in Computer Science',
                 'certifications' => '/frontend/crt.pdf',
-                'photo_path' => '/frontend/Mandarin Teacher _2 _8.1.25_  .jpg',
+                'photo_path' => '/frontend/math.jpg',
                 'video_path' => '/frontend/vdo.mp4',
                 'lesson_timezone' =>   'Europe/Mandarin',
                 'lesson_price' => '20',
