@@ -490,7 +490,7 @@ TutorProfile::insert([
                 'native_languages' => 'portuguese',
                 'education_background' => 'Bsc in Computer Science',
                 'certifications' => '/frontend/crt.pdf',
-                'photo_path' => '/frontend/Khmer Teacher _8.1.25_.jpg',
+                'photo_path' => '/frontend/mat.jpg',
                 'video_path' => '/frontend/vdo.mp4',
                 'lesson_timezone' =>   'Europe/khmer',
                 'lesson_price' => '20',
