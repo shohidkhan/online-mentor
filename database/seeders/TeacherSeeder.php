@@ -844,7 +844,7 @@ TutorProfile::insert([
 
             [
                 'user_id' => 32,
-                'first_name' => 'Khusi ',
+                'first_name' => 'John ',
                 'last_name' => 'Kardio',
                 'country' => 'USA',
                 'city' =>  'New York',
