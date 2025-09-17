@@ -46,7 +46,7 @@ class StudentFindTutorController extends Controller
 
 
 
-        $tutors = $query->paginate(10);
+        $tutors = $query->get();
 
         foreach($tutors as $tutor){
 
