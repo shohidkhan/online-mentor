@@ -26,7 +26,7 @@ class TutorOnboardingController extends Controller
             'country'               => 'required|string',
             'timezone'              => 'required|string',
             'second_languages'      => 'nullable|string',
-            'native_languages'      => 'required|string',       
+            'native_languages'      => 'required|string',
             'subjects'              => 'required|array',
             'experience_range'      => 'required|string',
             'education_background'  => 'nullable|string',
@@ -41,7 +41,7 @@ class TutorOnboardingController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return $this->error($validator->errors(), 'Validation Errors', 422);
+            return $this->error($validator->errors(), $validator->errors()->first(), 422);
         }
 
         $user = auth()->user();
