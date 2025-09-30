@@ -33,7 +33,7 @@ class TutorOnboardingController extends Controller
             'certifications'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'about_me'              => 'nullable|string',
             'photo'                 => 'nullable|file|image|max:2048',
-            'video'                 => 'nullable|file|mimes:mp4,mov,avi|max:10240',
+            'video'                 => 'nullable|file',
             'lesson_timezone'       => 'required|string',
             'lesson_price'          => 'required|numeric',
             'availability'          => 'required|array',
