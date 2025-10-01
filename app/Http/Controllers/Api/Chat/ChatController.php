@@ -81,7 +81,10 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        $messages = Message::with('sender:id,name,avatar', 'receiver:id,name,avatar')
+        $messages = Message::with('sender.studentProfile:id,user_id,photo_path',
+    'sender.tutorProfile:id,user_id,photo_path',
+    'receiver.studentProfile:id,user_id,photo_path',
+    'receiver.tutorProfile:id,user_id,photo_path',)
             ->select('id', 'sender_id', 'receiver_id', 'message', 'is_read', 'file_path', 'file_type', 'type', 'created_at')
             ->where(function ($query) use ($user, $id) {
                 $query->where('sender_id', $user->id)
