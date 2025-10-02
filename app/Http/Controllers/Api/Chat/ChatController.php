@@ -148,9 +148,8 @@ class ChatController extends Controller
 
 
             if ($request->hasFile('file')) {
-                $fileName         = time() . '.' . $request->file('file')->getClientOriginalExtension();
+                $fileName         = uploadImage($request->file('file'), 'uploads/images');
                 $fileOriginalName = $request->file('file')->getClientOriginalName();
-                $filePath         = $request->file('file')->storeAs('images', $fileName, 'public');
                 $fileType         = $request->file('file')->getClientMimeType();
 
                 $data = Message::create([
@@ -159,7 +158,7 @@ class ChatController extends Controller
                     'conversation_id' => $conversations->id,
                     'file_name'       => $fileName,
                     'original_name'   => $fileOriginalName,
-                    'file_path'       => $filePath,
+                    'file_path'       => $fileName,
                     'file_type'       => $fileType,
                     'type'            => 'file',
                     'is_read'         => false,
