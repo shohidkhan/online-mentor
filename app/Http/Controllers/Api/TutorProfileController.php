@@ -55,6 +55,7 @@ class TutorProfileController extends Controller
         // File upload handling for tutor profile
         if ($request->hasFile('photo')) {
             $tutorProfile->photo_path = uploadImage($request->file('photo'), 'tutor_photos');
+            $user->update(['avatar'=> $tutorProfile->photo_path]);
         }
         if ($request->hasFile('video')) {
             $tutorProfile->video_path = uploadImage($request->file('video'), 'tutor_videos');

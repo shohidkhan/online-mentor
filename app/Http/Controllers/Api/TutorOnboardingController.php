@@ -123,6 +123,9 @@ class TutorOnboardingController extends Controller
                 ]
             );
 
+            $user->update(['avatar' => $photoPath]);
+
+
             $profile->subjects()->sync($request->subjects);
 
             // Remove old availability and slots
