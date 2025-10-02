@@ -51,7 +51,7 @@
     <div class="container">
         <p>Dear {{ $user->name }},</p>
 
-        <p>Thank you for registering with [Company_Name].</p>
+        <p>Thank you for registering with VERONA ACADEMY.</p>
         <p>To complete your registration, please enter the following verification code:</p>
 
         <p>Code: <span class="code">{{ $code }}</span></p>
@@ -60,8 +60,7 @@
             this registration, feel free to disregard this email.</p>
 
         <p>Best regards,</p>
-        <p>[Company_Name]</p>
-        <p>[Contact Information]</p>
+        <p>VERONA ACADEMY.</p>
     </div>
 </body>
 
