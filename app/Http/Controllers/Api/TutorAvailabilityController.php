@@ -26,7 +26,7 @@ class TutorAvailabilityController extends Controller
             return $this->error([], 'Tutor profile not found', 404);
         }
 
-        $availability = $tutor->availabilities()->with(['day', 'slots.fromSlot', 'slots.toSlot'])->get();
+        $availability = $tutor->availabilities()->with(['day', 'slots.fromSlot', 'slots.toSlot','specialDays'])->get();
 
         return $this->success($availability, 'Availability fetched');
     }
@@ -148,13 +148,13 @@ class TutorAvailabilityController extends Controller
         $dayOfWeek = strtolower(Carbon::parse($targetDate)->format('l'));
         $dayId = Day::where('name', $dayOfWeek)->value('id');
 
-        $isAvailable = Availability::where('tutor_profile_id', $tutor->id)
-            ->where('day_id', $dayId)
-            ->exists();
+        // $isAvailable = Availability::where('tutor_profile_id', $tutor->id)
+        //     ->where('day_id', $dayId)
+        //     ->exists();
 
-        if ($isAvailable) {
-            return $this->error([], "This date conflicts with your regular availability (Day: $dayOfWeek). Please remove it first.", 409);
-        }
+        // if ($isAvailable) {
+        //     return $this->error([], "This date conflicts with your regular availability (Day: $dayOfWeek). Please remove it first.", 409);
+        // }
 
         // Prevent duplicate special days on the same date for the same tutor
         $conflict = TutorSpecialDay::where('tutor_profile_id', $tutor->id)
