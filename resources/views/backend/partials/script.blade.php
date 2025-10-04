@@ -34,6 +34,8 @@
 <script src="{{ asset('backend/js/toastr.min.js') }}"></script>
 <script src="{{ asset('backend/js/dropify.min.js') }}"></script>
 <script src="{{ asset('backend/js/ckeditor.js') }}"></script>
+{{-- dropify end --}}
+@vite(['resources/js/app.js'])
 {{-- Main-Resourse end --}}
 
 
@@ -132,7 +134,6 @@
         $('.dropify').dropify();
     });
 </script>
-{{-- dropify end --}}
-@vite(['resources/js/app.js'])
+
 
 @stack('script')
