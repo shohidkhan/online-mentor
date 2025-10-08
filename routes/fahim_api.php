@@ -12,8 +12,7 @@ use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\EarningController;
 use App\Http\Controllers\Api\StripeConnectController;
-use App\Http\Controllers\Api\TutorAvailabilityController;
-
+use App\Http\Controllers\Api\Tutor\AvailabilityController;
 
 // Tutor Dashboard API
 Route::group(['middleware' => ['jwt.verify','tutor']], function () {
@@ -36,21 +35,6 @@ Route::group(['middleware' => ['jwt.verify','tutor']], function () {
     Route::get('/tutor/monthly-earnings', [EarningController::class, 'monthlyEarningOverview']);
     Route::get('/tutor/performance-summary', [EarningController::class, 'tutorPerformanceOverview']);
     Route::get('/tutor/earnings/history', [EarningController::class, 'earningHistory']);
-
-
-    Route::get('/days', [TutorAvailabilityController::class, 'days']);
-    Route::get('/slots', [TutorAvailabilityController::class, 'slots']);
-
-    Route::prefix('/tutor/availability')->group(function () {
-        Route::get('/', [TutorAvailabilityController::class, 'index']);
-
-        Route::post('/slots', [TutorAvailabilityController::class, 'storeSlots']);
-        Route::delete('/slots/{id}', [TutorAvailabilityController::class, 'deleteSlot']);
-
-        Route::get('/special-days', [TutorAvailabilityController::class, 'listSpecialDays']);
-        Route::post('/special-days', [TutorAvailabilityController::class, 'storeOrUpdateSpecialDay']);
-        Route::delete('/special-days/{id}', [TutorAvailabilityController::class, 'deleteSpecialDay']);
-    });
 
     Route::post('/stripe/connect', [StripeConnectController::class, 'connect']);
 });
@@ -86,3 +70,18 @@ Route::controller(StripeConnectController::class)->group(function () {
 });
 
 
+
+Route::get('/all-slots', [AvailabilityController::class, 'slots']);
+
+Route::group(['middleware' => ['jwt.verify','tutor']], function () {
+    Route::prefix('/tutor/available')->group(function () {
+        Route::get('/schedules', [AvailabilityController::class, 'getAllAvailability']);
+        Route::get('/{date}', [AvailabilityController::class, 'getAvailability']);
+        Route::post('/update/{availabilityId}', [AvailabilityController::class, 'updateAvailability']);
+        Route::post('/add', [AvailabilityController::class, 'storeAvailability']);
+
+        // Slot management
+        Route::post('/slots/{slotId}', [AvailabilityController::class, 'updateSlot']);
+        Route::delete('/slots/{slotId}', [AvailabilityController::class, 'deleteSlot']);
+    });
+});

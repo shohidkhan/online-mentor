@@ -14,7 +14,9 @@ return new class extends Migration
         Schema::create('availabilities', function (Blueprint $table) {
             $table->id();
             $table->foreignId('tutor_profile_id')->constrained()->onDelete('cascade');
-            $table->foreignId('day_id')->constrained('days')->onDelete('cascade');
+            $table->date('date');
+            $table->enum('availability_type',['available','blackout','out_of_town','vacation']);
+            $table->string('note')->nullable();
             $table->timestamps();
         });   
     }

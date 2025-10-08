@@ -48,11 +48,6 @@ class TutorProfile extends Model
         return $this->hasMany(Availability::class);
     }
 
-    public function specialDays()
-    {
-        return $this->hasMany(TutorSpecialDay::class);
-    }
-
     public function lessons()
     {
         return $this->hasMany(Lesson::class);

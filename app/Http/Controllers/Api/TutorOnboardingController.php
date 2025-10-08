@@ -36,8 +36,8 @@ class TutorOnboardingController extends Controller
             'video'                 => 'nullable|file',
             'lesson_timezone'       => 'required|string',
             'lesson_price'          => 'required|numeric',
-            'availability'          => 'required|array',
-            'availability_slot'     => 'required|array',
+            // 'availability'          => 'required|array',
+            // 'availability_slot'     => 'required|array',
         ]);
 
         if ($validator->fails()) {
@@ -55,31 +55,31 @@ class TutorOnboardingController extends Controller
             return $this->error([], 'User is not authorized as a tutor.', 403);
         }
 
-        // Validate availability_slot count as before
-        if (count($request->availability_slot) !== count($request->availability) * 2) {
-            return $this->error([], 'Each availability must have both from and to slot IDs.', 422);
-        }
+        // // Validate availability_slot count as before
+        // if (count($request->availability_slot) !== count($request->availability) * 2) {
+        //     return $this->error([], 'Each availability must have both from and to slot IDs.', 422);
+        // }
 
-        // Validate days and slots as before
-        $dayIds = array_unique($request->availability);
-        $days = Day::whereIn('id', $dayIds)->pluck('id')->toArray();
-        if (count($days) !== count($dayIds)) {
-            return $this->error([], 'Invalid day IDs provided.', 422);
-        }
+        // // Validate days and slots as before
+        // $dayIds = array_unique($request->availability);
+        // $days = Day::whereIn('id', $dayIds)->pluck('id')->toArray();
+        // if (count($days) !== count($dayIds)) {
+        //     return $this->error([], 'Invalid day IDs provided.', 422);
+        // }
 
-        $slotIds = array_unique($request->availability_slot);
-        $slots = Slot::whereIn('id', $slotIds)->get()->keyBy('id');
-        if (count($slots) !== count($slotIds)) {
-            return $this->error([], 'Invalid slot IDs provided.', 422);
-        }
+        // $slotIds = array_unique($request->availability_slot);
+        // $slots = Slot::whereIn('id', $slotIds)->get()->keyBy('id');
+        // if (count($slots) !== count($slotIds)) {
+        //     return $this->error([], 'Invalid slot IDs provided.', 422);
+        // }
 
-        for ($i = 0; $i < count($request->availability); $i++) {
-            $fromSlotId = $request->availability_slot[$i * 2];
-            $toSlotId = $request->availability_slot[$i * 2 + 1];
-            if ($fromSlotId >= $toSlotId) {
-                return $this->error([], "For availability index $i, 'to' slot must be after 'from' slot.", 422);
-            }
-        }
+        // for ($i = 0; $i < count($request->availability); $i++) {
+        //     $fromSlotId = $request->availability_slot[$i * 2];
+        //     $toSlotId = $request->availability_slot[$i * 2 + 1];
+        //     if ($fromSlotId >= $toSlotId) {
+        //         return $this->error([], "For availability index $i, 'to' slot must be after 'from' slot.", 422);
+        //     }
+        // }
 
         DB::beginTransaction();
 
@@ -129,28 +129,28 @@ class TutorOnboardingController extends Controller
             $profile->subjects()->sync($request->subjects);
 
             // Remove old availability and slots
-            $profile->availabilities()->delete();
+            // $profile->availabilities()->delete();
 
-            for ($i = 0; $i < count($request->availability); $i++) {
-                $dayId = $request->availability[$i];
-                $fromSlotId = $request->availability_slot[$i * 2];
-                $toSlotId = $request->availability_slot[$i * 2 + 1];
+            // for ($i = 0; $i < count($request->availability); $i++) {
+            //     $dayId = $request->availability[$i];
+            //     $fromSlotId = $request->availability_slot[$i * 2];
+            //     $toSlotId = $request->availability_slot[$i * 2 + 1];
 
-                Availability::create([
-                    'tutor_profile_id' => $profile->id,
-                    'day_id'           => $dayId,
-                ])->slots()->create([
-                    'from_slot_id' => $fromSlotId,
-                    'to_slot_id'   => $toSlotId,
-                ]);
-            }
+            //     Availability::create([
+            //         'tutor_profile_id' => $profile->id,
+            //         'day_id'           => $dayId,
+            //     ])->slots()->create([
+            //         'from_slot_id' => $fromSlotId,
+            //         'to_slot_id'   => $toSlotId,
+            //     ]);
+            // }
 
             $user->is_onboarded = true;
             $user->save();
 
             DB::commit();
 
-            $data = $profile->load(['subjects', 'availabilities.slots']);
+            $data = $profile->load(['subjects']); // , 'availabilities.slots'
 
             return $this->success($data, 'Tutor onboarding completed successfully.', 201);
 

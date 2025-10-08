@@ -132,7 +132,6 @@ class TutorDashboardController extends Controller
         return $this->success($data, 'Weekly overview retrieved successfully', 200);
     }
 
-
     public function myClasses(Request $request)
     {
         $user = auth()->user();
@@ -165,16 +164,19 @@ class TutorDashboardController extends Controller
             ->orderBy('date')
             ->get();
 
-        // Special days and available weekdays
-        $specialDays = $tutorProfile->SpecialDays()->pluck('type', 'date')->toArray();
-        $availableDays = $tutorProfile->availabilities()->pluck('day_id')->toArray();
+        // Special days
+        $specialDays = $tutorProfile->specialDays()->pluck('type', 'date')->toArray();
 
-        $calendarLessons = $calendarLessonsRaw->groupBy('date')->map(function ($lessons, $date) use ($specialDays, $availableDays) {
+        // Availabilities mapped by date
+        $availabilities = $tutorProfile->availabilities()->pluck('availability_type', 'date')->toArray();
+
+        $calendarLessons = $calendarLessonsRaw->groupBy('date')->map(function ($lessons, $date) use ($specialDays, $availabilities) {
             if (isset($specialDays[$date])) {
                 $dayStatus = $specialDays[$date];
+            } elseif (isset($availabilities[$date])) {
+                $dayStatus = $availabilities[$date]; // available, blackout, vacation, etc.
             } else {
-                $weekday = Carbon::parse($date)->dayOfWeek;
-                $dayStatus = in_array($weekday, $availableDays) ? 'available' : 'unavailable';
+                $dayStatus = 'unavailable';
             }
 
             return [
@@ -194,7 +196,6 @@ class TutorDashboardController extends Controller
                 })
             ];
         });
-
 
         $data = [
             'today_lessons' => $todaysLessons->map(function ($lesson) {
@@ -245,38 +246,30 @@ class TutorDashboardController extends Controller
         $endDate = $startDate->copy()->endOfMonth();
         $period = CarbonPeriod::create($startDate, $endDate);
 
-        // Fetch special days for this tutor
-        $specialDays = $tutorProfile->specialDays()
-            ->whereBetween('date', [$startDate, $endDate])
+        // Fetch availabilities for this tutor within the month
+        $availabilities = $tutorProfile->availabilities()
+            ->with(['slots.fromSlot', 'slots.toSlot'])
+            ->whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])
             ->get()
-            ->keyBy(fn ($item) => $item->date->toDateString());
-
-        // Weekly availability
-        $availability = $tutorProfile->availabilities()
-            ->with(['slots.fromSlot', 'slots.toSlot', 'day'])
-            ->get()
-            ->groupBy(fn ($item) => strtolower($item->day->name));
+            ->keyBy('date'); // Use date string as key
 
         $calendar = [];
 
         foreach ($period as $date) {
-            $dayName = strtolower($date->format('l'));
             $formattedDate = $date->toDateString();
-            $status = 'none';
+            $dayName = strtolower($date->format('l'));
+            $status = 'unavailable';
             $slots = [];
 
-            if (isset($specialDays[$formattedDate])) {
-                $status = $specialDays[$formattedDate]->type; // blackout, vacation, etc.
-            } elseif ($availability->has($dayName)) {
-                $status = 'available';
+            if (isset($availabilities[$formattedDate])) {
+                $availability = $availabilities[$formattedDate];
+                $status = $availability->availability_type;
 
-                foreach ($availability[$dayName] as $avail) {
-                    foreach ($avail->slots as $slot) {
-                        $slots[] = [
-                            'from' => optional($slot->fromSlot)->time,
-                            'to' => optional($slot->toSlot)->time,
-                        ];
-                    }
+                foreach ($availability->slots as $slot) {
+                    $slots[] = [
+                        'from' => optional($slot->fromSlot)->time,
+                        'to'   => optional($slot->toSlot)->time,
+                    ];
                 }
             }
 
