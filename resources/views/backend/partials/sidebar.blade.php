@@ -21,7 +21,6 @@
     <!--begin::Aside menu-->
     <div class="aside-menu flex-column-fluid ps-3 pe-1">
         <!--begin::Aside Menu-->
-
         <!--begin::Menu-->
         <div class="my-5 menu menu-sub-indention menu-column menu-rounded menu-title-gray-600 menu-icon-gray-400 menu-active-bg menu-state-primary menu-arrow-gray-500 fw-semibold fs-6 mt-lg-2 mb-lg-0"
             id="kt_aside_menu" data-kt-menu="true">
