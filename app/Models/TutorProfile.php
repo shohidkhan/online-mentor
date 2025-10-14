@@ -68,8 +68,9 @@ class TutorProfile extends Model
         return $this->belongsToMany(Speciality::class, 'speciality_tutor_profile');
     }
 
+
+    public function certificates()
+    {
+        return $this->hasMany(TutorCertificate::class);
+    }
 }
-
-
-
-
