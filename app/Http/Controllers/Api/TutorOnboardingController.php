@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\TutorCertificate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,8 @@ class TutorOnboardingController extends Controller
             'subjects'              => 'required|array',
             'experience_range'      => 'required|string',
             'education_background'  => 'nullable|string',
-            'certifications'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'certifications'        => 'nullable|array',
+            'certifications.*'      => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'about_me'              => 'nullable|string',
             'photo'                 => 'nullable|file|image|max:2048',
             'video'                 => 'nullable|file',
@@ -39,6 +41,8 @@ class TutorOnboardingController extends Controller
             // 'availability'          => 'required|array',
             // 'availability_slot'     => 'required|array',
         ]);
+
+
 
         if ($validator->fails()) {
             return $this->error($validator->errors(), $validator->errors()->first(), 422);
@@ -84,25 +88,22 @@ class TutorOnboardingController extends Controller
         DB::beginTransaction();
 
         try {
+            DB::beginTransaction();
+
             $photoPath = $user->tutorProfile->photo_path ?? null;
             $videoPath = $user->tutorProfile->video_path ?? null;
-            $certPath = $user->tutorProfile->certifications ?? null;
 
+            // Handle photo
             if ($request->hasFile('photo')) {
                 $photoPath = uploadImage($request->file('photo'), 'tutor_photos');
             }
 
+            // Handle video
             if ($request->hasFile('video')) {
                 $videoPath = uploadImage($request->file('video'), 'tutor_videos');
             }
 
-            if ($request->hasFile('certifications')) {
-                $certPath = uploadImage($request->file('certifications'), 'tutor_certifications');
-            }
-
-            $second_languages = $request->second_languages ?? null;
-
-            // Use updateOrCreate for profile
+            // Create or update tutor profile
             $profile = TutorProfile::updateOrCreate(
                 ['user_id' => $user->id],
                 [
@@ -110,11 +111,10 @@ class TutorOnboardingController extends Controller
                     'last_name'            => $request->last_name,
                     'country'              => $request->country,
                     'timezone'             => $request->timezone,
-                    'second_languages'     => $second_languages,
+                    'second_languages'     => $request->second_languages ?? null,
                     'native_languages'     => $request->native_languages,
                     'experience_range'     => $request->experience_range,
                     'education_background' => $request->education_background,
-                    'certifications'       => $certPath,
                     'about_me'             => $request->about_me,
                     'photo_path'           => $photoPath,
                     'video_path'           => $videoPath,
@@ -123,41 +123,47 @@ class TutorOnboardingController extends Controller
                 ]
             );
 
+            // ✅ Handle multiple certifications
+            if ($request->hasFile('certifications')) {
+                $certifications = $request->file('certifications');
+
+                // Normalize single file → array
+                if (!is_array($certifications)) {
+                    $certifications = [$certifications];
+                }
+
+                foreach ($certifications as $cert) {
+                    if ($cert && $cert->isValid()) {
+                        $certPath = uploadImage($cert, 'tutor_certifications');
+
+                        TutorCertificate::create([
+                            'tutor_profile_id' => $profile->id,
+                            'certificate_path' => $certPath,
+                        ]);
+                    }
+                }
+            }
+
+            // Update avatar
             $user->update(['avatar' => $photoPath]);
 
-
+            // Sync subjects
             $profile->subjects()->sync($request->subjects);
 
-            // Remove old availability and slots
-            // $profile->availabilities()->delete();
-
-            // for ($i = 0; $i < count($request->availability); $i++) {
-            //     $dayId = $request->availability[$i];
-            //     $fromSlotId = $request->availability_slot[$i * 2];
-            //     $toSlotId = $request->availability_slot[$i * 2 + 1];
-
-            //     Availability::create([
-            //         'tutor_profile_id' => $profile->id,
-            //         'day_id'           => $dayId,
-            //     ])->slots()->create([
-            //         'from_slot_id' => $fromSlotId,
-            //         'to_slot_id'   => $toSlotId,
-            //     ]);
-            // }
-
+            // Mark onboarded
             $user->is_onboarded = true;
             $user->save();
 
             DB::commit();
 
-            $data = $profile->load(['subjects']); // , 'availabilities.slots'
-
+            $data = $profile->load(['subjects','certificates']);
             return $this->success($data, 'Tutor onboarding completed successfully.', 201);
 
         } catch (\Throwable $e) {
             DB::rollBack();
             return $this->error(['exception' => $e->getMessage()], 'Something went wrong', 500);
         }
+
     }
 
 }
