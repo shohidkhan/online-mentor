@@ -10,12 +10,12 @@ use App\Models\User;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 
-class StudentFindTutorController extends Controller
+class  StudentFindTutorController extends Controller
 {
     use ApiResponse;
     public function index(Request $request){
        $query = User::query()
-        ->with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.specialities','tutorProfile.reviews')
+        ->with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.availabilities.slots.fromSlot','tutorProfile.specialities','tutorProfile.reviews')
         ->where('role','tutor')
         ->whereHas('tutorProfile', function($q) use ($request) {
             if ($request->filled('native_languages')) {
@@ -70,7 +70,9 @@ class StudentFindTutorController extends Controller
 
 
     public function tutorDetails($id){
-        $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.lessons','tutorProfile.specialities','tutorProfile.reviews')->whereHas('tutorProfile')->find($id);
+        $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.lessons','tutorProfile.specialities','tutorProfile.reviews','tutorProfile.availabilities.slots.fromSlot','tutorProfile.availabilities.slots.toSlot')->whereHas('tutorProfile')->find($id);
+
+        // return $tutor;
 
         $tutor->total_review = $tutor->tutorProfile->reviews->count();
         $avg_review_rating = $tutor->tutorProfile->reviews->avg('rating');
