@@ -38,8 +38,6 @@ class TutorOnboardingController extends Controller
             'video'                 => 'nullable|file',
             'lesson_timezone'       => 'required|string',
             'lesson_price'          => 'required|numeric',
-            // 'availability'          => 'required|array',
-            // 'availability_slot'     => 'required|array',
         ]);
 
 
@@ -50,7 +48,6 @@ class TutorOnboardingController extends Controller
 
         $user = auth()->user();
 
-        // return $user;
 
         if($user->email_verified_at === null){
             return $this->error([],'Verify your email first to complete onboarding.',403);
@@ -59,33 +56,6 @@ class TutorOnboardingController extends Controller
             return $this->error([], 'User is not authorized as a tutor.', 403);
         }
 
-        // // Validate availability_slot count as before
-        // if (count($request->availability_slot) !== count($request->availability) * 2) {
-        //     return $this->error([], 'Each availability must have both from and to slot IDs.', 422);
-        // }
-
-        // // Validate days and slots as before
-        // $dayIds = array_unique($request->availability);
-        // $days = Day::whereIn('id', $dayIds)->pluck('id')->toArray();
-        // if (count($days) !== count($dayIds)) {
-        //     return $this->error([], 'Invalid day IDs provided.', 422);
-        // }
-
-        // $slotIds = array_unique($request->availability_slot);
-        // $slots = Slot::whereIn('id', $slotIds)->get()->keyBy('id');
-        // if (count($slots) !== count($slotIds)) {
-        //     return $this->error([], 'Invalid slot IDs provided.', 422);
-        // }
-
-        // for ($i = 0; $i < count($request->availability); $i++) {
-        //     $fromSlotId = $request->availability_slot[$i * 2];
-        //     $toSlotId = $request->availability_slot[$i * 2 + 1];
-        //     if ($fromSlotId >= $toSlotId) {
-        //         return $this->error([], "For availability index $i, 'to' slot must be after 'from' slot.", 422);
-        //     }
-        // }
-
-        DB::beginTransaction();
 
         try {
             // DB::beginTransaction();
