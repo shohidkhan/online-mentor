@@ -88,7 +88,7 @@ class TutorOnboardingController extends Controller
         DB::beginTransaction();
 
         try {
-            DB::beginTransaction();
+            // DB::beginTransaction();
 
             $photoPath = $user->tutorProfile->photo_path ?? null;
             $videoPath = $user->tutorProfile->video_path ?? null;
@@ -102,6 +102,8 @@ class TutorOnboardingController extends Controller
             if ($request->hasFile('video')) {
                 $videoPath = uploadImage($request->file('video'), 'tutor_videos');
             }
+
+            // return $request->all();
 
             // Create or update tutor profile
             $profile = TutorProfile::updateOrCreate(
