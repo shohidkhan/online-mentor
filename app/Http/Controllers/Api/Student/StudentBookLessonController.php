@@ -56,7 +56,7 @@ class StudentBookLessonController extends Controller
         if ($request->type === 'trial' && $this->trialAlreadyTaken($request)) {
             return $this->error([], 'You have already taken a trial class. Book a regular class.', 422);
         }
-
+        // dd($studentProfile->id);
         [$tutorFee, $adminFee, $tax, $serviceFee, $totalPrice, $duration, $endUTC] =
             $this->calculatePricing($request, $tutorProfile, $startUTC, $endUTC);
 
@@ -78,7 +78,7 @@ class StudentBookLessonController extends Controller
 
         if (!$googleEvent) return $this->error([], 'Failed to create Google Meet link', 500);
         if (!$tutorProfile->stripe_account_id || $tutorProfile->stripe_account_status !== 'Enabled') {
-            return $this->error([], 'You can not book lesson for this tutor due to payment issue', 404);
+            return $this->error([], 'You can not book lesson because tutor is not connected to Stripe', 404);
         }
 
         $checkoutSession = Session::create([

@@ -330,6 +330,16 @@ class TeacherSeeder extends Seeder
                 'is_onboarded' => true,
                 'created_at' => now(),
             ],
+            [
+                'name' => 'Tutor33',
+                'email' => 'tutor33@tutor.com',
+                'email_verified_at' => now(),
+                'password' => Hash::make('12345678'),
+                'role' => 'tutor',
+                'remember_token' => Str::random(10),
+                'is_onboarded' => true,
+                'created_at' => now(),
+            ],
         ]);
 
 TutorProfile::insert([
@@ -426,8 +436,7 @@ TutorProfile::insert([
             [
                 'user_id' => 9,
                 'first_name' => 'Sophie',
-
-'last_name' => 'Martin',
+                'last_name' => 'Martin',
                 'country' => 'French',
                 'city' =>  'French',
                 'bio' => 'I am a tutor',
@@ -878,6 +887,24 @@ TutorProfile::insert([
                 'lesson_price' => '20',
                 'experience_range' => '9',
             ],
+            [
+                'user_id' => 34,
+                'first_name' => 'Natalyiia',
+                'last_name' => 'Dovhoshiya',
+                'country' => 'United States',
+                'city' =>  'New York',
+                'bio' => 'I am a tutor',
+                'timezone' => 'Europe/Mandarin',
+                'second_languages' => 'English',
+                'native_languages' => 'English',
+                'education_background' => 'Bsc in Computer Science',
+                'certifications' => '/frontend/crt.pdf',
+                'photo_path' => '/frontend/nata.jpg',
+                'video_path' => '/frontend/vdo.mp4',
+                'lesson_timezone' =>   'Europe/Mandarin',
+                'lesson_price' => '20',
+                'experience_range' => '9',
+            ],
        ]);
 
 
@@ -1000,6 +1027,10 @@ TutorProfile::insert([
            ],
            [
                'tutor_profile_id' => 30,
+               'subject_id' => 4,
+           ],
+           [
+               'tutor_profile_id' => 31,
                'subject_id' => 4,
            ],
        ]);
