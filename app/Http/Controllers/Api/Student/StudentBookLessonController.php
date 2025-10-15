@@ -324,12 +324,21 @@ class StudentBookLessonController extends Controller
             })->exists();
     }
 
-    protected function tutorUnavailable($tutorId, $startUTC, $endUTC,$date)
+    protected function tutorUnavailable($tutorId, $startUTC, $endUTC, $date)
     {
+        $start = $startUTC->format('H:i:s');
+        $end = $endUTC->format('H:i:s');
+
         return Lesson::where('tutor_profile_id', $tutorId)
-            ->where(function($q) use ($startUTC, $endUTC,$date) {
-                $q->where('date', $date)->whereBetween('start_time', [$startUTC->format('H:i'), $endUTC->format('H:i')])
-                  ->orWhereBetween('end_time', [$startUTC->format('H:i'), $endUTC->format('H:i')]);
-            })->exists();
+            ->where('date', $date)
+            ->where(function ($q) use ($start, $end) {
+                $q->whereBetween('start_time', [$start, $end]) // starts inside range
+                ->orWhereBetween('end_time', [$start, $end]) // ends inside range
+                ->orWhere(function ($q2) use ($start, $end) { // overlaps fully
+                    $q2->where('start_time', '<=', $start)
+                        ->where('end_time', '>=', $end);
+                });
+            })
+            ->exists();
     }
 }
