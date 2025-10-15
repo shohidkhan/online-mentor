@@ -326,9 +326,9 @@ class StudentBookLessonController extends Controller
 
     protected function tutorUnavailable($tutorId, $startUTC, $endUTC,$date)
     {
-        return Lesson::where('tutor_profile_id', $tutorId)->where('date', $date)
-            ->where(function($q) use ($startUTC, $endUTC) {
-                $q->whereBetween('start_time', [$startUTC->format('H:i'), $endUTC->format('H:i')])
+        return Lesson::where('tutor_profile_id', $tutorId)
+            ->where(function($q) use ($startUTC, $endUTC,$date) {
+                $q->where('date', $date)->whereBetween('start_time', [$startUTC->format('H:i'), $endUTC->format('H:i')])
                   ->orWhereBetween('end_time', [$startUTC->format('H:i'), $endUTC->format('H:i')]);
             })->exists();
     }
