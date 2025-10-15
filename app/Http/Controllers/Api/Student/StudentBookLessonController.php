@@ -68,8 +68,6 @@ class StudentBookLessonController extends Controller
             return $this->error([], 'Tutor is not available on this date & time.', 422);
         }
 
-        return $this->tutorUnavailable($tutorProfile->id, $startUTC, $endUTC,$parsedDate);
-
         $googleEvent = $this->googleCalendarService->createEventWithMeet([
             'summary' => 'Lesson with ' . $user->name,
             'start' => $startUTC->toAtomString(),
@@ -326,25 +324,12 @@ class StudentBookLessonController extends Controller
             })->exists();
     }
 
-    protected function tutorUnavailable($tutorId, $startUTC, $endUTC, $date)
+    protected function tutorUnavailable($tutorId, $startUTC, $endUTC)
     {
-        $start = $startUTC->format('H:i:s');
-        $end = $endUTC->format('H:i:s');
-
-
-        return Lesson::whereDate('date', $date);
-
         return Lesson::where('tutor_profile_id', $tutorId)
-            ->where('date', $date) // ✅ date check outside
-            ->where(function ($q) use ($start, $end) {
-                $q->whereBetween('start_time', [$start, $end]) // starts inside range
-                ->orWhereBetween('end_time', [$start, $end]) // ends inside range
-                ->orWhere(function ($q2) use ($start, $end) { // fully overlaps
-                    $q2->where('start_time', '<=', $start)
-                        ->where('end_time', '>=', $end);
-                });
-            })
-            ->exists();
+            ->where(function($q) use ($startUTC, $endUTC) {
+                $q->whereBetween('start_time', [$startUTC->format('H:i'), $endUTC->format('H:i')])
+                  ->orWhereBetween('end_time', [$startUTC->format('H:i'), $endUTC->format('H:i')]);
+            })->exists();
     }
-
 }
