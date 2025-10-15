@@ -64,7 +64,7 @@ class StudentBookLessonController extends Controller
             return $this->error([], 'You already have a lesson on this date & time.', 422);
         }
 
-        if ($this->tutorUnavailable($tutorProfile->id, $startUTC, $endUTC)) {
+        if ($this->tutorUnavailable($tutorProfile->id, $startUTC, $endUTC, $parsedDate)) {
             return $this->error([], 'Tutor is not available on this date & time.', 422);
         }
 
@@ -325,9 +325,9 @@ class StudentBookLessonController extends Controller
             })->exists();
     }
 
-    protected function tutorUnavailable($tutorId, $startUTC, $endUTC)
+    protected function tutorUnavailable($tutorId, $startUTC, $endUTC,$date)
     {
-        return Lesson::where('tutor_profile_id', $tutorId)
+        return Lesson::where('tutor_profile_id', $tutorId)->whereDate('date', $date)
             ->where(function($q) use ($startUTC, $endUTC) {
                 $q->whereBetween('start_time', [$startUTC->format('H:i'), $endUTC->format('H:i')])
                   ->orWhereBetween('end_time', [$startUTC->format('H:i'), $endUTC->format('H:i')]);
