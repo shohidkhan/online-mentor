@@ -68,6 +68,8 @@ class StudentBookLessonController extends Controller
             return $this->error([], 'Tutor is not available on this date & time.', 422);
         }
 
+        return $this->tutorUnavailable($tutorProfile->id, $startUTC, $endUTC,$parsedDate);
+
         $googleEvent = $this->googleCalendarService->createEventWithMeet([
             'summary' => 'Lesson with ' . $user->name,
             'start' => $startUTC->toAtomString(),
@@ -328,6 +330,9 @@ class StudentBookLessonController extends Controller
     {
         $start = $startUTC->format('H:i:s');
         $end = $endUTC->format('H:i:s');
+
+
+        return Lesson::whereDate('date', $date);
 
         return Lesson::where('tutor_profile_id', $tutorId)
             ->where('date', $date) // ✅ date check outside
