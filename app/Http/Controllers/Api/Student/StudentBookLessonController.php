@@ -330,15 +330,16 @@ class StudentBookLessonController extends Controller
         $end = $endUTC->format('H:i:s');
 
         return Lesson::where('tutor_profile_id', $tutorId)
-            ->where('date', $date)
+            ->where('date', $date) // ✅ date check outside
             ->where(function ($q) use ($start, $end) {
                 $q->whereBetween('start_time', [$start, $end]) // starts inside range
                 ->orWhereBetween('end_time', [$start, $end]) // ends inside range
-                ->orWhere(function ($q2) use ($start, $end) { // overlaps fully
+                ->orWhere(function ($q2) use ($start, $end) { // fully overlaps
                     $q2->where('start_time', '<=', $start)
                         ->where('end_time', '>=', $end);
                 });
             })
             ->exists();
     }
+
 }
