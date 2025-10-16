@@ -33,7 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(base_path('routes/backend.php'));
 
             Route::middleware(['web', 'auth', 'admin'])
-                ->prefix('admin')
+                // ->prefix('admin')
+                ->name('admin.')
                 ->group(base_path('routes/shahid_backend.php'));
 
             Route::middleware(['web', 'auth', 'admin'])

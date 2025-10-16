@@ -11,7 +11,7 @@ class SubjectsTableSeeder extends Seeder
     {
         $subjects = [
             [
-                'name' => 'Languages',
+                'name' => 'Foreign Languages',
                 'image' => 'backend/subjects/Languages.png',
             ],
             [
@@ -35,7 +35,7 @@ class SubjectsTableSeeder extends Seeder
                 'image' => 'backend/subjects/ComputerProgramming.png',
             ],
             [
-                'name' => 'Writing & Composition',
+                'name' => 'Composition',
                 'image' => 'backend/subjects/WrittingComposition.png',
             ],
             [
