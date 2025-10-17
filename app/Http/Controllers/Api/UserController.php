@@ -28,7 +28,7 @@ public function userData()
 
     // Eager load profile depending on role
     if ($user->role === 'tutor') {
-        $user->load('tutorProfile.subjects', 'tutorProfile.availabilities', 'tutorProfile.reviews','tutorProfile.certificates');
+        $user->load('tutorProfile.subjects', 'tutorProfile.availabilities', 'tutorProfile.reviews','tutorProfile.certificates','tutorProfile.lessons','tutorProfile.lessons.subject','tutorProfile.lessons.studentProfile');
     } elseif ($user->role === 'student') {
         $user->load('studentProfile.subjects', 'studentProfile.lessons', 'studentProfile.lessons.tutorProfile','studentProfile.lessons.subject','studentProfile.reviews');
     }
