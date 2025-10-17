@@ -70,7 +70,7 @@ class  StudentFindTutorController extends Controller
 
 
     public function tutorDetails($id){
-        $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.availabilities','tutorProfile.lessons','tutorProfile.specialities','tutorProfile.reviews','tutorProfile.availabilities.slots.fromSlot','tutorProfile.availabilities.slots.toSlot')->whereHas('tutorProfile')->find($id);
+        $tutor =  User::with('tutorProfile','tutorProfile.subjects','tutorProfile.certificates','tutorProfile.availabilities','tutorProfile.lessons','tutorProfile.specialities','tutorProfile.reviews','tutorProfile.availabilities.slots.fromSlot','tutorProfile.availabilities.slots.toSlot')->whereHas('tutorProfile')->find($id);
 
         // return $tutor;
 
