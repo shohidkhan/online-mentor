@@ -30,7 +30,7 @@ public function userData()
     if ($user->role === 'tutor') {
         $user->load('tutorProfile.subjects', 'tutorProfile.availabilities', 'tutorProfile.reviews','tutorProfile.certificates');
     } elseif ($user->role === 'student') {
-        $user->load('studentProfile.subjects', 'studentProfile.lessons', 'studentProfile.reviews');
+        $user->load('studentProfile.subjects', 'studentProfile.lessons', 'studentProfile.lessons.tutorProfile','studentProfile.lessons.subject','studentProfile.reviews');
     }
 
     return $this->success($user, 'User data fetched successfully', 200);
