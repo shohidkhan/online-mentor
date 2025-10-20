@@ -29,7 +29,7 @@ class WhyTeachWithSyntaxSeeder extends Seeder
                 'section_name' => SectionEnum::TEACH_WITH_SYNTAX_MASTERS,
                 'title' => 'Excellent Earnings',
                 'sub_title' => null,
-                'description' => "<p>Earn $15-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
+                'description' => "<p>Earn $5-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
                 'image_url' => '/frontend/why_t1.png',
             ],
             [
@@ -37,7 +37,7 @@ class WhyTeachWithSyntaxSeeder extends Seeder
                 'section_name' => SectionEnum::TEACH_WITH_SYNTAX_MASTERS,
                 'title' => 'Complete Flexibility',
                 'sub_title' => null,
-                'description' => "<p>Earn $15-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
+                'description' => "<p>Earn $5-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
                 'image_url' => '/frontend/why_t2.png',
             ],
             [
@@ -45,7 +45,7 @@ class WhyTeachWithSyntaxSeeder extends Seeder
                 'section_name' => SectionEnum::TEACH_WITH_SYNTAX_MASTERS,
                 'title' => 'Professional Support',
                 'sub_title' => null,
-                'description' => "<p>Earn $15-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
+                'description' => "<p>Earn $5-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
                 'image_url' => '/frontend/why_t3.png',
             ],
             [
@@ -53,7 +53,7 @@ class WhyTeachWithSyntaxSeeder extends Seeder
                 'section_name' => SectionEnum::TEACH_WITH_SYNTAX_MASTERS,
                 'title' => 'Career Growth',
                 'sub_title' => null,
-                'description' => "<p>Earn $15-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
+                'description' => "<p>Earn $5-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
                 'image_url' => '/frontend/why_t4.png',
             ],
         ]);
