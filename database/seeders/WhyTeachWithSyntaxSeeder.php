@@ -30,7 +30,7 @@ class WhyTeachWithSyntaxSeeder extends Seeder
                 'title' => 'Excellent Earnings',
                 'sub_title' => null,
                 'description' => "<p>Earn $5-80 per hour based on your expertise and experience</p><p>&nbsp;</p><ul><li>Set your own rates</li><li>Weekly payments</li><li>No hidden fees</li><li>Bonus incentives&nbsp;</li></ul>",
-                'image_url' => '/frontend/why_t1.png',
+                'image_url' => '/frontend/why_teach.jpg',
             ],
             [
                 'page_name' => PageEnum::BECOME_TUTOR,
