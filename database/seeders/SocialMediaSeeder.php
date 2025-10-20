@@ -33,7 +33,7 @@ class SocialMediaSeeder extends Seeder {
             [
                 'id'           => 4,
                 'social_media' => 'instagram',
-                'profile_link' => 'https://www.instagram.com/',
+                'profile_link' => 'https://www.instagram.com/varonaacademy/?igsh=MTc0a3RsMHdvdXBsZQ%3D%3D&utm_source=qr#',
                 'created_at'     => Carbon::now(),
             ],
         ]);
