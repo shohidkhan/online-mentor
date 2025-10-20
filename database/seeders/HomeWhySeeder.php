@@ -27,7 +27,7 @@ class HomeWhySeeder extends Seeder
                 'page_name' => PageEnum::HOME,
                 'section_name' => SectionEnum::HOME_WHY,
                 'title' => 'Affordable',
-                'description' => "With lesson prices starting at $5, Varona academy provides remote language learning to fit any budget.",
+                'description' => "With lesson prices starting at $5, Varona Academy provides remote learning to fit any budget.",
                 'image_url' => '/frontend/r2.jpg',
             ],
             [
