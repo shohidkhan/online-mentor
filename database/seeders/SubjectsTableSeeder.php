@@ -35,7 +35,7 @@ class SubjectsTableSeeder extends Seeder
                 'image' => 'backend/subjects/ComputerProgramming.png',
             ],
             [
-                'name' => 'Composition',
+                'name' => 'Writing Composition',
                 'image' => 'backend/subjects/WrittingComposition.png',
             ],
             [
