@@ -20,11 +20,13 @@ class SystemSettingSeeder extends Seeder
                 'email'          => 'info@varonaacademy.com',
                 'system_name'    => 'VARONA ACADEMY',
                 'copyright_text' => 'VARONA ACADEMY © 2025',
-                'logo'           => 'frontend/logo.jpg',
+                'logo'           => 'frontend/logo.png',
                 'favicon'        => 'frontend/logo.jpg',
                 'description'    => 'Varona Academy',
                 'created_at'     => Carbon::now(),
             ],
+
+
         ]);
     }
 }
